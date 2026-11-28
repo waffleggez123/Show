@@ -304,7 +304,7 @@ function sheet(p){
   <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${esc(p.name)}</p>${badge(p)}</div></div>
   ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
   ${p.farm ? `<div class="farm"><small>กำลังฟาม</small><b>${esc(p.farm.item)}</b>${p.farm.endsAt ? '<div class="fbar"><i id="fbar"></i></div><div class="ft" id="ft"></div>' : ''}</div>` : ''}
-  ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span>${esc(i.label)}</span><b>${fmtNum(i.value)}${i.gain > 0 ? `<em>+${fmtNum(i.gain)}</em>` : ''}</b></div>`).join('')}</div>` : ''}
+  ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span>${esc(i.label)}</span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
   ${histHtml}
   <dl>
     <div><dt>${p.online ? 'สถานะ' : 'เห็นล่าสุด'}</dt><dd>${p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen)}</dd></div>
