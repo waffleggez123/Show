@@ -82,7 +82,8 @@ const isOnline = p => !p.blocked && !p.left && Date.now() - p.lastSeen < TIMEOUT
 const view = p => ({
   userId: p.userId, name: p.name, displayName: p.displayName,
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
-  firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked
+  firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
+  farm: p.farm || null, now: Date.now()
 });
 const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
   p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
@@ -96,7 +97,8 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
     db[x.userId] = {
       userId: x.userId, name: x.name, displayName: x.displayName || x.name,
       placeId, jobId, lastSeen: Date.now(), left: false,
-      firstSeen: (db[x.userId] || {}).firstSeen || Date.now()
+      firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
+      farm: (db[x.userId] || {}).farm
     };
   }
   save(); res.json({ ok: true });
@@ -118,7 +120,8 @@ app.post('/api/ping', (req, res) => {
   db[userId] = {
     userId, name, displayName: String(displayName || name).slice(0, 50),
     placeId, jobId, lookingFor: String(lookingFor || '').slice(0, 100),
-    lastSeen: Date.now(), left: false, firstSeen: (old && old.firstSeen) || Date.now()
+    lastSeen: Date.now(), left: false, firstSeen: (old && old.firstSeen) || Date.now(),
+    farm: old && old.farm
   };
   save(); res.json({ ok: true });
 });
@@ -198,6 +201,21 @@ app.post('/api/admin/players/:id/block', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
   p.blocked = !!(req.body || {}).blocked; if (p.blocked) p.left = true;
   save(); res.json(view(p));
+});
+// ตั้งค่า "ฟามอะไร + ระยะเวลา" ของผู้เล่น (แสดงในโปรไฟล์)
+app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
+  const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
+  const item = String((req.body || {}).item || '').trim().slice(0, 100);
+  const mins = Math.floor(Number((req.body || {}).minutes) || 0);
+  if (!item) return bad(res, 'กรุณาใส่ชื่อสิ่งที่ฟาม');
+  if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
+  const now = Date.now();
+  p.farm = { item, startedAt: now, endsAt: mins ? now + mins * 60000 : null };
+  save(); res.json(view(p));
+});
+app.delete('/api/admin/players/:id/farm', needAdmin, (req, res) => {
+  const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
+  delete p.farm; save(); res.json(view(p));
 });
 app.delete('/api/admin/players/:id', needAdmin, (req, res) => {
   if (!db[req.params.id]) return bad(res, 'ไม่พบผู้เล่น', 404);
