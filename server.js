@@ -83,11 +83,17 @@ const view = p => ({
   userId: p.userId, name: p.name, displayName: p.displayName,
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
-  farm: p.farm || null, now: Date.now()
+  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0
 });
 const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
   p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
 const sorted = a => a.sort((x, y) => y.online - x.online || y.lastSeen - x.lastSeen);
+// สะสมเวลาเล่น: นับเฉพาะช่วงที่ส่งสัญญาณต่อเนื่อง (ห่างกันไม่เกิน TIMEOUT)
+const addPlay = old => {
+  if (!old) return 0;
+  const gap = Date.now() - old.lastSeen;
+  return (old.playMs || 0) + (!old.left && gap <= TIMEOUT ? gap : 0);
+};
 
 // สคริปต์ฝั่งเซิร์ฟเวอร์ Roblox (ใช้ API key)
 app.post('/api/heartbeat', apiKey, (req, res) => {
@@ -98,7 +104,8 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       userId: x.userId, name: x.name, displayName: x.displayName || x.name,
       placeId, jobId, lastSeen: Date.now(), left: false,
       firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
-      farm: (db[x.userId] || {}).farm
+      farm: (db[x.userId] || {}).farm,
+      playMs: addPlay(db[x.userId])
     };
   }
   save(); res.json({ ok: true });
@@ -121,7 +128,8 @@ app.post('/api/ping', (req, res) => {
     userId, name, displayName: String(displayName || name).slice(0, 50),
     placeId, jobId, lookingFor: String(lookingFor || '').slice(0, 100),
     lastSeen: Date.now(), left: false, firstSeen: (old && old.firstSeen) || Date.now(),
-    farm: old && old.farm
+    farm: old && old.farm,
+    playMs: addPlay(old)
   };
   save(); res.json({ ok: true });
 });
@@ -138,6 +146,12 @@ app.get('/api/player/:id', needUser, (req, res) => {
 app.get('/api/stats', needUser, (req, res) => {
   const all = Object.values(db).filter(p => !p.blocked);
   res.json({ total: all.length, online: all.filter(isOnline).length });
+});
+
+// อันดับเวลาเล่นรวม (สูงสุด 20 คน)
+app.get('/api/leaderboard', needUser, (req, res) => {
+  res.json(Object.values(db).filter(p => !p.blocked && (p.playMs || 0) > 0)
+    .sort((a, b) => b.playMs - a.playMs).slice(0, 20).map(view));
 });
 
 const avatarCache = {};
