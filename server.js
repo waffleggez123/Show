@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const API_KEY = process.env.API_KEY || 'change-me';          // ใช้กับสคริปต์ฝั่งเซิร์ฟเวอร์ (/api/heartbeat)
+const API_KEY = process.env.API_KEY || 'change-me';
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const TIMEOUT = 60 * 1000;                                   // ไม่มีสัญญาณเกิน 60 วิ = offline
+const TIMEOUT = 60 * 1000;
 const DATA = path.join(__dirname, 'data.json');
 const USERS = path.join(__dirname, 'users.json');
 
@@ -33,7 +33,7 @@ const checkPw = (pw, u) => {
   saveUsers();
 })();
 
-/* ---------- เซสชัน (คุกกี้เซ็นลายเซ็น) ---------- */
+/* ---------- เซสชัน ---------- */
 const sign = s => crypto.createHmac('sha256', SECRET).update(s).digest('base64url');
 const makeToken = u => { const p = Buffer.from(JSON.stringify({ u, exp: Date.now() + 7 * 864e5 })).toString('base64url'); return p + '.' + sign(p); };
 function readToken(t) {
@@ -83,19 +83,19 @@ const view = p => ({
   userId: p.userId, name: p.name, displayName: p.displayName,
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
-  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0, items: p.items || []
+  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0,
+  items: p.items || [],
+  history: p.history || [] // ส่งประวัติการเล่นไปแสดงหน้าเว็บ
 });
 const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
   p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
 const sorted = a => a.sort((x, y) => y.online - x.online || y.lastSeen - x.lastSeen);
-// สะสมเวลาเล่น: นับเฉพาะช่วงที่ส่งสัญญาณต่อเนื่อง (ห่างกันไม่เกิน TIMEOUT)
 const addPlay = old => {
   if (!old) return 0;
   const gap = Date.now() - old.lastSeen;
   return (old.playMs || 0) + (!old.left && gap <= TIMEOUT ? gap : 0);
 };
 
-// สคริปต์ฝั่งเซิร์ฟเวอร์ Roblox (ใช้ API key)
 app.post('/api/heartbeat', apiKey, (req, res) => {
   const { placeId, jobId, players } = req.body || {};
   for (const x of players || []) {
@@ -106,7 +106,8 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
       farm: (db[x.userId] || {}).farm,
       playMs: addPlay(db[x.userId]),
-      items: (db[x.userId] || {}).items
+      items: (db[x.userId] || {}).items,
+      history: (db[x.userId] || {}).history || []
     };
   }
   save(); res.json({ ok: true });
@@ -117,31 +118,52 @@ app.post('/api/offline', apiKey, (req, res) => {
   save(); res.json({ ok: true });
 });
 
-// ไอเทมที่สคริปต์ฝั่งผู้เล่นส่งมา [{label, value, gain}] (สูงสุด 20 รายการ)
 const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
   .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: Number.isFinite(i.gain) ? i.gain : 0 }));
 
-// สคริปต์ฝั่งผู้เล่น (ไม่ต้องใช้ key)
+// กรองข้อมูลประวัติการเล่นที่ส่งเข้ามา { result: 'win'|'lose', rewards: ['...'], stage: '...' }
+const cleanMatch = m => {
+  if (!m || typeof m !== 'object') return null;
+  const resStr = String(m.result || '').toLowerCase();
+  const result = (resStr === 'win' || resStr === 'ชนะ') ? 'win' : 'lose';
+  const rewards = Array.isArray(m.rewards)
+    ? m.rewards.slice(0, 10).map(r => String(r).trim().slice(0, 60)).filter(Boolean)
+    : [];
+  const stage = typeof m.stage === 'string' ? m.stage.trim().slice(0, 50) : '';
+  return { result, rewards, stage, time: Date.now() };
+};
+
+// สคริปต์ฝั่งผู้เล่น
 app.post('/api/ping', (req, res) => {
-  const { userId, name, displayName, placeId, jobId, lookingFor, items } = req.body || {};
+  const { userId, name, displayName, placeId, jobId, lookingFor, items, match: newMatch } = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
     return res.status(400).json({ error: 'bad request' });
   const old = db[userId];
   if (old && old.blocked) return res.json({ ok: true });
-  if (old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true });
+
+  const parsedMatch = cleanMatch(newMatch);
+  // กันสแปมเฉพาะกรณีไม่มีการส่งผลแพ้-ชนะเข้ามา
+  if (!parsedMatch && old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true });
+
+  let history = (old && Array.isArray(old.history)) ? [...old.history] : [];
+  if (parsedMatch) {
+    history.unshift(parsedMatch); // เอาตาใหม่สุดไว้บนสุด
+    if (history.length > 50) history.length = 50; // เก็บสูงสุด 50 ตา
+  }
+
   db[userId] = {
     userId, name, displayName: String(displayName || name).slice(0, 50),
     placeId, jobId, lookingFor: String(lookingFor || '').slice(0, 100),
     lastSeen: Date.now(), left: false, firstSeen: (old && old.firstSeen) || Date.now(),
     farm: old && old.farm,
     playMs: addPlay(old),
-    items: cleanItems(items) || (old && old.items)
+    items: cleanItems(items) || (old && old.items),
+    history
   };
   save(); res.json({ ok: true });
 });
 
-// ต้องล็อกอินก่อนถึงจะดูข้อมูลได้
 app.get('/api/players', needUser, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
   res.json(sorted(Object.values(db).filter(p => !p.blocked && match(p, q)).map(view)).slice(0, 100));
@@ -154,8 +176,6 @@ app.get('/api/stats', needUser, (req, res) => {
   const all = Object.values(db).filter(p => !p.blocked);
   res.json({ total: all.length, online: all.filter(isOnline).length });
 });
-
-// อันดับเวลาเล่นรวม (สูงสุด 20 คน)
 app.get('/api/leaderboard', needUser, (req, res) => {
   res.json(Object.values(db).filter(p => !p.blocked && (p.playMs || 0) > 0)
     .sort((a, b) => b.playMs - a.playMs).slice(0, 20).map(view));
@@ -223,7 +243,6 @@ app.post('/api/admin/players/:id/block', needAdmin, (req, res) => {
   p.blocked = !!(req.body || {}).blocked; if (p.blocked) p.left = true;
   save(); res.json(view(p));
 });
-// ตั้งค่า "ฟามอะไร + ระยะเวลา" ของผู้เล่น (แสดงในโปรไฟล์)
 app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
   const item = String((req.body || {}).item || '').trim().slice(0, 100);
