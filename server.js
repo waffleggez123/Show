@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const API_KEY = process.env.API_KEY || 'change-me';   // ตั้งค่าใน Environment ของโฮสต์
-const TIMEOUT = 90 * 1000;                            // ไม่มีสัญญาณเกิน 90 วิ = offline
+const TIMEOUT = 60 * 1000;                            // ไม่มีสัญญาณเกิน 60 วิ = offline
 const FILE = path.join(__dirname, 'data.json');
 
 let db = {};
@@ -37,6 +37,21 @@ app.post('/api/heartbeat', auth, (req, res) => {
       placeId, jobId, lastSeen: Date.now(), left: false
     };
   }
+  save();
+  res.json({ ok: true });
+});
+
+// สคริปต์ฝั่งผู้เล่นส่งมาทุก ~20 วิ (ไม่ต้องใช้ API key)
+app.post('/api/ping', (req, res) => {
+  const { userId, name, displayName, placeId, jobId } = req.body || {};
+  if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
+    return res.status(400).json({ error: 'bad request' });
+  const old = db[userId];
+  if (old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true }); // กันยิงถี่
+  db[userId] = {
+    userId, name, displayName: String(displayName || name).slice(0, 50),
+    placeId, jobId, lastSeen: Date.now(), left: false
+  };
   save();
   res.json({ ok: true });
 });
