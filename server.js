@@ -83,7 +83,7 @@ const view = p => ({
   userId: p.userId, name: p.name, displayName: p.displayName,
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
-  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0
+  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0, items: p.items || []
 });
 const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
   p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
@@ -105,7 +105,8 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       placeId, jobId, lastSeen: Date.now(), left: false,
       firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
       farm: (db[x.userId] || {}).farm,
-      playMs: addPlay(db[x.userId])
+      playMs: addPlay(db[x.userId]),
+      items: (db[x.userId] || {}).items
     };
   }
   save(); res.json({ ok: true });
@@ -116,9 +117,14 @@ app.post('/api/offline', apiKey, (req, res) => {
   save(); res.json({ ok: true });
 });
 
+// ไอเทมที่สคริปต์ฝั่งผู้เล่นส่งมา [{label, value, gain}] (สูงสุด 20 รายการ)
+const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
+  .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
+  .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: Number.isFinite(i.gain) ? i.gain : 0 }));
+
 // สคริปต์ฝั่งผู้เล่น (ไม่ต้องใช้ key)
 app.post('/api/ping', (req, res) => {
-  const { userId, name, displayName, placeId, jobId, lookingFor } = req.body || {};
+  const { userId, name, displayName, placeId, jobId, lookingFor, items } = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
     return res.status(400).json({ error: 'bad request' });
   const old = db[userId];
@@ -129,7 +135,8 @@ app.post('/api/ping', (req, res) => {
     placeId, jobId, lookingFor: String(lookingFor || '').slice(0, 100),
     lastSeen: Date.now(), left: false, firstSeen: (old && old.firstSeen) || Date.now(),
     farm: old && old.farm,
-    playMs: addPlay(old)
+    playMs: addPlay(old),
+    items: cleanItems(items) || (old && old.items)
   };
   save(); res.json({ ok: true });
 });
