@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Status</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--text:#161a23;--sub:#6a7384;--line:#e1e5ee;--on:#17a34a;--off:#9aa3b5;--brand:#2a4bd7}
+@media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#181c26;--text:#eef1f7;--sub:#8f98ab;--line:#272d3b;--on:#3ddc7a;--off:#6b7487;--brand:#7b93ff}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Prompt',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0}
+nav{max-width:760px;margin:auto;display:flex;align-items:center;gap:6px;padding:0 16px}
+.logo{font-weight:700;margin-right:auto;padding:14px 0}
+nav button{font:inherit;background:none;border:0;color:var(--sub);padding:14px 12px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:var(--brand);border-color:var(--brand);font-weight:500}
+nav button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+main{max-width:760px;margin:auto;padding:24px 16px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px}
+.stats{display:flex;gap:12px;margin-bottom:24px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:1.8rem}
+.stat span{color:var(--sub);font-size:.9rem}
+input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:16px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:700;color:var(--sub)}
+.info{flex:1;min-width:0}
+.info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info small{color:var(--sub)}
+.badge{font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--off)}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--off)}
+.badge.on{color:var(--on)}.badge.on i{background:var(--on)}
+.empty{text-align:center;color:var(--sub);padding:32px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><nav>
+  <div class="logo">Roblox Status</div>
+  <button class="active" data-tab="home">หน้าแรก</button>
+  <button data-tab="search">ค้นหา</button>
+</nav></header>
+<main>
+  <section id="home">
+    <h1>ใครออนไลน์อยู่ตอนนี้</h1>
+    <p class="sub">อัปเดตอัตโนมัติทุก 10 วินาที</p>
+    <div class="stats">
+      <div class="stat"><b id="sOn">–</b><span>ออนไลน์</span></div>
+      <div class="stat"><b id="sAll">–</b><span>ในระบบทั้งหมด</span></div>
+    </div>
+    <div id="homeList"></div>
+  </section>
+  <section id="search" class="hide">
+    <h1>ค้นหารายชื่อ</h1>
+    <p class="sub">พิมพ์ชื่อผู้ใช้ ชื่อที่แสดง หรือ User ID</p>
+    <input id="q" placeholder="เช่น Builderman" autocomplete="off">
+    <div id="searchList"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ago(t){
+  const s = Math.floor((Date.now()-t)/1000);
+  if (s < 60) return 'เมื่อสักครู่';
+  if (s < 3600) return Math.floor(s/60)+' นาทีที่แล้ว';
+  if (s < 86400) return Math.floor(s/3600)+' ชั่วโมงที่แล้ว';
+  return Math.floor(s/86400)+' วันที่แล้ว';
+}
+function row(p){
+  return `<div class="row"><div class="av">${esc(p.name[0]||'?').toUpperCase()}</div>
+  <div class="info"><b>${esc(p.displayName)}</b><small>@${esc(p.name)} · ID ${p.userId}${p.online?'':' · เห็นล่าสุด '+ago(p.lastSeen)}</small></div>
+  <div class="badge ${p.online?'on':''}"><i></i>${p.online?'ออนไลน์':'ออฟไลน์'}</div></div>`;
+}
+const list = (el, a, msg) => el.innerHTML = a.length ? a.map(row).join('') : `<div class="empty">${msg}</div>`;
+const api = u => fetch(u).then(r => r.json());
+
+async function loadHome(){
+  try{
+    const [s, p] = await Promise.all([api('/api/stats'), api('/api/players')]);
+    $('#sOn').textContent = s.online; $('#sAll').textContent = s.total;
+    list($('#homeList'), p.filter(x => x.online), 'ยังไม่มีใครออนไลน์');
+  }catch{ $('#homeList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้</div>'; }
+}
+let t;
+async function loadSearch(){
+  const q = $('#q').value.trim();
+  try{ list($('#searchList'), await api('/api/players?q='+encodeURIComponent(q)), 'ไม่พบรายชื่อที่ค้นหา'); }
+  catch{ $('#searchList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้</div>'; }
+}
+$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(loadSearch, 250); });
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  ['home','search'].forEach(id => $('#'+id).classList.toggle('hide', id !== b.dataset.tab));
+  b.dataset.tab === 'home' ? loadHome() : loadSearch();
+});
+loadHome(); loadSearch();
+setInterval(() => { if (!$('#home').classList.contains('hide')) loadHome(); else loadSearch(); }, 10000);
+</script>
+</body>
+</html>
