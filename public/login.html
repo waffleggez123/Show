@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0919">
+<title>เข้าสู่ระบบ · Roblox Status</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<style>
+body{display:grid;place-items:center;padding:20px}
+.card{width:min(400px,100%);background:#151229e6;border:1px solid var(--line);border-radius:24px;padding:34px 28px 28px;box-shadow:0 30px 80px #000a,0 0 60px #8f6bff22;animation:fade .6s cubic-bezier(.2,.9,.3,1) both}
+.card .logo{margin-bottom:22px}
+h1{font:700 1.9rem/1.2 'Chakra Petch',sans-serif;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 24px}
+label{display:block;color:var(--sub);font-size:.9rem;margin:0 0 6px}
+.f{margin-bottom:16px}
+.btn{width:100%;margin-top:6px;padding:14px}
+.err{min-height:1.5em;color:var(--red);font-size:.9rem;margin:2px 0 6px}
+.err.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div>
+<form class="card" id="f">
+  <div class="logo"><i></i>Roblox Status</div>
+  <h1>เข้าสู่ระบบ</h1>
+  <p class="sub">ใส่ชื่อผู้ใช้และรหัสผ่านเพื่อดูสถานะผู้เล่น</p>
+  <div class="f"><label for="u">ชื่อผู้ใช้</label><input id="u" autocomplete="username" autocapitalize="off" required autofocus></div>
+  <div class="f"><label for="p">รหัสผ่าน</label><input id="p" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn" id="go">เข้าสู่ระบบ</button>
+</form>
+<script>
+fetch('/api/me').then(r => { if (r.ok) location.replace('/'); });
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('err'), go = document.getElementById('go');
+  err.textContent = ''; err.classList.remove('shake'); go.disabled = true; go.textContent = 'กำลังเข้าสู่ระบบ...';
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: document.getElementById('u').value.trim(), password: document.getElementById('p').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) return location.replace('/');
+    err.textContent = d.error || 'เข้าสู่ระบบไม่สำเร็จ';
+  } catch { err.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  void err.offsetWidth; err.classList.add('shake');
+  go.disabled = false; go.textContent = 'เข้าสู่ระบบ';
+});
+</script>
+</body>
+</html>

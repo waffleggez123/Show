@@ -1,0 +1,21 @@
+:root{--ink:#0b0919;--panel:#151229;--raise:#1d1940;--line:#2b2650;--text:#f1eeff;--sub:#9a93c4;--violet:#8f6bff;--pink:#ff5fa2;--on:#35f09a;--off:#5d5780;--red:#ff5f6d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:400 1rem/1.5 'Prompt',system-ui,sans-serif;background:var(--ink);color:var(--text);overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 75%);opacity:.45}
+.blob{position:fixed;z-index:-1;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
+.b1{background:var(--violet);top:-20vmax;left:-12vmax}
+.b2{background:var(--pink);bottom:-24vmax;right:-14vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.logo{font:700 1.25rem 'Chakra Petch',sans-serif;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--on);transform:rotate(45deg);animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 7px #35f09a22,0 0 18px var(--on)}}
+input,select{width:100%;font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:var(--off)}
+input:focus,select:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff26,0 0 24px #8f6bff30}
+button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.btn{font:500 .95rem 'Prompt',sans-serif;padding:12px 18px;border-radius:12px;border:1px solid var(--violet);background:var(--violet);color:#fff;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #8f6bff66}
+.btn:disabled{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
