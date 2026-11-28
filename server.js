@@ -85,7 +85,7 @@ const view = p => ({
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
   farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [],
-  history: p.history || [] // ส่งประวัติการเล่นไปแสดงหน้าเว็บ
+  history: p.history || []
 });
 const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
   p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
@@ -120,36 +120,32 @@ app.post('/api/offline', apiKey, (req, res) => {
 
 const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
-  .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: Number.isFinite(i.gain) ? i.gain : 0 }));
+  .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: 0 }));
 
-// กรองข้อมูลประวัติการเล่นที่ส่งเข้ามา { result: 'win'|'lose', rewards: ['...'], stage: '...' }
-const cleanMatch = m => {
-  if (!m || typeof m !== 'object') return null;
-  const resStr = String(m.result || '').toLowerCase();
-  const result = (resStr === 'win' || resStr === 'ชนะ') ? 'win' : 'lose';
-  const rewards = Array.isArray(m.rewards)
-    ? m.rewards.slice(0, 10).map(r => String(r).trim().slice(0, 60)).filter(Boolean)
-    : [];
-  const stage = typeof m.stage === 'string' ? m.stage.trim().slice(0, 50) : '';
-  return { result, rewards, stage, time: Date.now() };
+// กรองประวัติการเล่นแต่ละรอบ { gain: ตัวเลขที่ได้เพิ่ม, label: 'summer pearls' }
+const cleanLog = l => {
+  if (!l || typeof l !== 'object') return null;
+  const gain = Number(l.gain);
+  if (!Number.isFinite(gain) || gain <= 0) return null;
+  const label = typeof l.label === 'string' && l.label.trim() ? l.label.trim().slice(0, 40) : 'summer pearls';
+  return { label, gain, time: Date.now() };
 };
 
 // สคริปต์ฝั่งผู้เล่น
 app.post('/api/ping', (req, res) => {
-  const { userId, name, displayName, placeId, jobId, lookingFor, items, match: newMatch } = req.body || {};
+  const { userId, name, displayName, placeId, jobId, lookingFor, items, log } = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
     return res.status(400).json({ error: 'bad request' });
   const old = db[userId];
   if (old && old.blocked) return res.json({ ok: true });
 
-  const parsedMatch = cleanMatch(newMatch);
-  // กันสแปมเฉพาะกรณีไม่มีการส่งผลแพ้-ชนะเข้ามา
-  if (!parsedMatch && old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true });
+  const parsedLog = cleanLog(log);
+  if (!parsedLog && old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true });
 
   let history = (old && Array.isArray(old.history)) ? [...old.history] : [];
-  if (parsedMatch) {
-    history.unshift(parsedMatch); // เอาตาใหม่สุดไว้บนสุด
-    if (history.length > 50) history.length = 50; // เก็บสูงสุด 50 ตา
+  if (parsedLog) {
+    history.unshift(parsedLog);
+    if (history.length > 50) history.length = 50; // เก็บสูงสุด 50 รอบล่าสุด
   }
 
   db[userId] = {
