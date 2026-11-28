@@ -113,6 +113,11 @@ dd a{color:var(--violet);text-decoration:none}
 @keyframes grow{from{transform:scaleY(0)}}
 .rk{width:28px;text-align:center;font:700 1.05rem 'Chakra Petch',sans-serif;color:var(--sub);flex:none}
 .pt{font:600 .95rem 'Chakra Petch',sans-serif;color:var(--violet);flex:none}
+.items{background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.items small{display:block;color:var(--sub);font-size:.8rem;margin-bottom:4px}
+.it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}
+.it b{font:700 1.15rem 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.it em{font:600 .8rem 'Prompt',sans-serif;font-style:normal;color:var(--on);margin-left:8px}
 .dock{display:none}
 @media (max-width:640px){
   header{padding-top:14px}
@@ -175,6 +180,7 @@ let tab = 'home', filter = 'all', openId = null, skew = 0;
 
 const fmtPlay = ms => { const m = Math.floor((ms || 0) / 60000), h = Math.floor(m / 60); return h ? h + ' ชม. ' + (m % 60) + ' นาที' : m ? m + ' นาที' : '< 1 นาที'; };
 let rankAnim = false;
+const fmtNum = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 function ago(t){
   const s = Math.floor((Date.now() - t) / 1000);
   if (s < 60) return 'เมื่อสักครู่';
@@ -276,6 +282,7 @@ function sheet(p){
   <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${esc(p.name)}</p>${badge(p)}</div></div>
   ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
   ${p.farm ? `<div class="farm"><small>กำลังฟาม</small><b>${esc(p.farm.item)}</b>${p.farm.endsAt ? '<div class="fbar"><i id="fbar"></i></div><div class="ft" id="ft"></div>' : ''}</div>` : ''}
+  ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span>${esc(i.label)}</span><b>${fmtNum(i.value)}${i.gain > 0 ? `<em>+${fmtNum(i.gain)}</em>` : ''}</b></div>`).join('')}</div>` : ''}
   <dl>
     <div><dt>${p.online ? 'สถานะ' : 'เห็นล่าสุด'}</dt><dd>${p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen)}</dd></div>
     <div><dt>เวลาเล่นรวม</dt><dd>${fmtPlay(p.playMs)}</dd></div>
