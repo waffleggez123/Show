@@ -117,18 +117,13 @@ dd a{color:var(--violet);text-decoration:none}
 .items small{display:block;color:var(--sub);font-size:.8rem;margin-bottom:4px}
 .it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}
 .it b{font:700 1.15rem 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums;text-align:right}
-.it em{font:600 .8rem 'Prompt',sans-serif;font-style:normal;color:var(--on);margin-left:8px}
 
-/* สไตล์กล่องประวัติการเล่น */
-.hist-list{max-height:190px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding-right:4px}
-.hist-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem}
-.hist-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tag{font:600 .75rem 'Prompt',sans-serif;padding:2px 8px;border-radius:6px}
-.tag.win{background:#35f09a26;color:var(--on);border:1px solid #35f09a55}
-.tag.lose{background:#ff5fa226;color:var(--pink);border:1px solid #ff5fa255}
-.hist-stage{color:var(--text);font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hist-time{color:var(--sub);font-size:.75rem;flex:none}
-.hist-rew{color:var(--sub);font-size:.82rem;line-height:1.4}
+/* สไตล์กล่องประวัติการเล่นแต่ละรอบ */
+.hist-list{max-height:185px;overflow-y:auto;display:grid;gap:6px;margin-top:8px;padding-right:4px}
+.hist-item{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem}
+.hist-left{display:flex;align-items:center;gap:8px}
+.hist-gain{font:700 .95rem 'Chakra Petch',sans-serif;color:var(--on)}
+.hist-time{color:var(--sub);font-size:.78rem}
 
 .dock{display:none}
 @media (max-width:640px){
@@ -289,14 +284,10 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.
 /* ---------- โปรไฟล์ผู้เล่น ---------- */
 function sheet(p){
   const place = Number(p.placeId);
-  const histHtml = (p.history || []).length ? `<div class="items"><small>ประวัติการเล่นล่าสุด (${p.history.length} ตา)</small><div class="hist-list">${
+  const histHtml = (p.history || []).length ? `<div class="items"><small>ประวัติการเล่นล่าสุด (${p.history.length} รอบ)</small><div class="hist-list">${
     p.history.map(h => `<div class="hist-item">
-      <div class="hist-top">
-        <span class="tag ${h.result === 'win' ? 'win' : 'lose'}">${h.result === 'win' ? 'ชนะ' : 'แพ้'}</span>
-        <span class="hist-stage">${esc(h.stage || 'จบเกม')}</span>
-        <span class="hist-time">${ago(h.time)}</span>
-      </div>
-      <div class="hist-rew">ได้รับ: ${(h.rewards && h.rewards.length) ? esc(h.rewards.join(', ')) : 'ไม่มีของรางวัล'}</div>
+      <div class="hist-left"><span>${esc(h.label || 'summer pearls')}</span><span class="hist-gain">+${fmtNum(h.gain)}</span></div>
+      <span class="hist-time">${ago(h.time)}</span>
     </div>`).join('')
   }</div></div>` : '';
 
