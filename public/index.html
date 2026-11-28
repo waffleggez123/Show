@@ -94,6 +94,25 @@ dd a{color:var(--violet);text-decoration:none}
 .fbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--violet),var(--on));transition:width 1s linear}
 .ft{font:600 1.15rem 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums}
 .ft.done{color:var(--on)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:14px 0 30px}
+.pod{all:unset;box-sizing:border-box;flex:1;min-width:0;max-width:170px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pod:focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:12px}
+.pod .av{transition:transform .25s}.pod:hover .av{transform:translateY(-6px)}
+.av.m{width:64px;height:64px;border-radius:16px;font-size:1.6rem}
+.av.l{width:84px;height:84px;border-radius:21px;font-size:2.1rem}
+.pod b{font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:10px}
+.pod small{font:600 .85rem 'Chakra Petch',sans-serif;color:var(--violet)}
+.step{width:100%;margin-top:10px;border-radius:14px 14px 0 0;display:grid;place-items:center;transform-origin:bottom}
+.step em{font:700 2.2rem 'Chakra Petch',sans-serif;font-style:normal}
+.p1 .step{height:132px;background:linear-gradient(#ffd34d44,#ffd34d0d);border:1px solid #ffd34d77;border-bottom:0;box-shadow:0 -8px 36px #ffd34d33}.p1 em{color:#ffd34d}
+.p2 .step{height:98px;background:linear-gradient(#cfd6ff33,#cfd6ff0a);border:1px solid #cfd6ff66;border-bottom:0}.p2 em{color:#cfd6ff}
+.p3 .step{height:74px;background:linear-gradient(#ff9d5c33,#ff9d5c0a);border:1px solid #ff9d5c66;border-bottom:0}.p3 em{color:#ff9d5c}
+.podium.anim .step{animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+.podium.anim .p3 .step{animation-delay:.1s}.podium.anim .p2 .step{animation-delay:.25s}.podium.anim .p1 .step{animation-delay:.45s}
+.podium.anim .pod>:not(.step){animation:fade .6s both .7s}
+@keyframes grow{from{transform:scaleY(0)}}
+.rk{width:28px;text-align:center;font:700 1.05rem 'Chakra Petch',sans-serif;color:var(--sub);flex:none}
+.pt{font:600 .95rem 'Chakra Petch',sans-serif;color:var(--violet);flex:none}
 .dock{display:none}
 @media (max-width:640px){
   header{padding-top:14px}
@@ -116,7 +135,7 @@ dd a{color:var(--violet);text-decoration:none}
 <div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div>
 <header>
   <div class="logo"><i></i>Roblox Status</div>
-  <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหา</button></nav>
+  <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหา</button><button data-tab="rank">อันดับ</button></nav>
   <div class="me" id="me"></div>
 </header>
 <main>
@@ -134,10 +153,16 @@ dd a{color:var(--violet);text-decoration:none}
     <div class="chips" id="chips"><button class="active" data-f="all">ทั้งหมด</button><button data-f="on">ออนไลน์</button><button data-f="off">ออฟไลน์</button></div>
     <div id="searchList"></div>
   </section>
+  <section id="rank" class="pane" hidden>
+    <h1>อันดับเวลาเล่น</h1>
+    <p class="sub">ผู้เล่นที่ออนไลน์สะสมนานที่สุด อัปเดตสด</p>
+    <div id="rankBox"></div>
+  </section>
 </main>
 <nav class="dock">
   <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
   <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>ค้นหา</button>
+  <button data-tab="rank"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>อันดับ</button>
 </nav>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
 
@@ -148,6 +173,8 @@ const api = u => fetch(u).then(r => { if (r.status === 401) { location.href = '/
 const players = {}, avatars = {}, seen = { home: new Set(), search: new Set() };
 let tab = 'home', filter = 'all', openId = null, skew = 0;
 
+const fmtPlay = ms => { const m = Math.floor((ms || 0) / 60000), h = Math.floor(m / 60); return h ? h + ' ชม. ' + (m % 60) + ' นาที' : m ? m + ' นาที' : '< 1 นาที'; };
+let rankAnim = false;
 function ago(t){
   const s = Math.floor((Date.now() - t) / 1000);
   if (s < 60) return 'เมื่อสักครู่';
@@ -211,6 +238,20 @@ async function loadSearch(){
   } catch { $('#searchList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'; }
 }
 
+const pod = (p, n) => `<button class="pod p${n}" data-id="${p.userId}">${avatar(p, n === 1 ? 'l' : 'm')}<b>${esc(p.displayName)}</b><small>${fmtPlay(p.playMs)}</small><span class="step"><em>${n}</em></span></button>`;
+const rankRow = (p, n, fresh) => `<button class="row${p.online ? ' on' : ''}${fresh ? ' rise' : ''}" data-id="${p.userId}" style="--i:${Math.min(n - 4, 10)}"><span class="rk">${n}</span>${avatar(p)}<span class="info"><b>${esc(p.displayName)}</b><small>@${esc(p.name)}</small></span><span class="pt">${fmtPlay(p.playMs)}</span></button>`;
+async function loadRank(){
+  try {
+    const a = await api('/api/leaderboard'); await ensureAvatars(a);
+    a.forEach(p => players[p.userId] = p);
+    if (!a.length) { $('#rankBox').innerHTML = '<div class="empty">ยังไม่มีข้อมูลอันดับ<br>เวลาเล่นจะเริ่มนับเมื่อผู้เล่นรันสคริปต์</div>'; return; }
+    const fresh = !rankAnim, order = [1, 0, 2].filter(i => a[i]);
+    $('#rankBox').innerHTML = `<div class="podium${fresh ? ' anim' : ''}">${order.map(i => pod(a[i], i + 1)).join('')}</div>` +
+      a.slice(3).map((p, i) => rankRow(p, i + 4, fresh)).join('');
+    rankAnim = true;
+  } catch { $('#rankBox').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'; }
+}
+
 let t;
 $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { seen.search.clear(); loadSearch(); }, 250); });
 $('#chips').addEventListener('click', e => {
@@ -222,8 +263,9 @@ $('#chips').addEventListener('click', e => {
 function setTab(k){
   tab = k;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
-  $('#home').hidden = k !== 'home'; $('#search').hidden = k !== 'search';
-  k === 'home' ? loadHome() : loadSearch();
+  ['home', 'search', 'rank'].forEach(id => $('#' + id).hidden = id !== k);
+  if (k === 'rank') rankAnim = false;
+  k === 'home' ? loadHome() : k === 'rank' ? loadRank() : loadSearch();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
@@ -235,12 +277,11 @@ function sheet(p){
   ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
   ${p.farm ? `<div class="farm"><small>กำลังฟาม</small><b>${esc(p.farm.item)}</b>${p.farm.endsAt ? '<div class="fbar"><i id="fbar"></i></div><div class="ft" id="ft"></div>' : ''}</div>` : ''}
   <dl>
-    <div><dt>User ID</dt><dd>${p.userId}</dd></div>
     <div><dt>${p.online ? 'สถานะ' : 'เห็นล่าสุด'}</dt><dd>${p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen)}</dd></div>
-    <div><dt>พบครั้งแรก</dt><dd>${date(p.firstSeen)}</dd></div>
+    <div><dt>เวลาเล่นรวม</dt><dd>${fmtPlay(p.playMs)}</dd></div>
     ${p.online && place ? `<div><dt>เกมที่เล่น</dt><dd><a href="https://www.roblox.com/games/${place}" target="_blank" rel="noopener">เปิดเกม</a></dd></div>` : ''}
   </dl>
-  <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a><button class="btn ghost" id="cp">คัดลอก ID</button></div>`;
+  <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a></div>`;
 }
 function fmtLeft(ms){
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -272,12 +313,9 @@ function closeProfile(){
   history.replaceState(null, '', location.pathname + location.search);
 }
 document.addEventListener('click', e => {
-  const r = e.target.closest('.row');
+  const r = e.target.closest('.row, .pod');
   if (r) return openProfile(+r.dataset.id);
   if (e.target.closest('.x') || e.target.id === 'ov') return closeProfile();
-  if (e.target.id === 'cp') {
-    navigator.clipboard?.writeText(String(openId)).then(() => { e.target.textContent = 'คัดลอกแล้ว ✓'; setTimeout(() => e.target.textContent = 'คัดลอก ID', 1500); });
-  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfile(); });
 
@@ -288,7 +326,7 @@ api('/api/me').then(u => {
 setTab('home');
 const m = location.hash.match(/^#u(\d+)$/); if (m) openProfile(+m[1]);
 setInterval(() => {
-  if (tab === 'home') loadHome(); else loadSearch();
+  tab === 'home' ? loadHome() : tab === 'rank' ? loadRank() : loadSearch();
   if (openId) api('/api/player/' + openId).then(p => { players[openId] = p; if ($('#ov').classList.contains('open')) setSheet(p); }).catch(() => {});
 }, 10000);
 </script>
