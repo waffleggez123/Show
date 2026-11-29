@@ -82,16 +82,31 @@ app.get('/api/me', needUser, (req, res) => res.json({ username: req.user.usernam
 
 /* ---------- ข้อมูลผู้เล่น ---------- */
 const isOnline = p => !p.blocked && !p.left && Date.now() - p.lastSeen < TIMEOUT;
-const view = p => ({
-  userId: p.userId, name: p.name, displayName: p.displayName,
-  online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
-  firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
-  farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0,
-  items: p.items || [],
-  history: p.history || []
-});
-const match = (p, q) => !q || p.name.toLowerCase().includes(q) ||
-  p.displayName.toLowerCase().includes(q) || String(p.userId) === q;
+const VALID_Q = ['queue', 'doing', 'cancel'];
+
+// ส่งข้อมูลผู้เล่นพร้อมตรวจสอบสิทธิ์การดู @username
+const view = (p, reqUser) => {
+  const canSeeName = reqUser && (reqUser.role === 'admin' || reqUser.username.toLowerCase() === String(p.name || '').toLowerCase());
+  return {
+    userId: p.userId,
+    name: canSeeName ? p.name : '••••••••',
+    masked: !canSeeName,
+    displayName: p.displayName,
+    online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
+    firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
+    farm: p.farm || null, now: Date.now(), playMs: p.playMs || 0,
+    items: p.items || [],
+    history: p.history || [],
+    queueStatus: VALID_Q.includes(p.queueStatus) ? p.queueStatus : ''
+  };
+};
+
+const match = (p, q, reqUser) => {
+  if (!q) return true;
+  if (p.displayName.toLowerCase().includes(q) || String(p.userId) === q) return true;
+  const canSeeName = reqUser && (reqUser.role === 'admin' || reqUser.username.toLowerCase() === String(p.name || '').toLowerCase());
+  return canSeeName && p.name.toLowerCase().includes(q);
+};
 const sorted = a => a.sort((x, y) => y.online - x.online || y.lastSeen - x.lastSeen);
 const addPlay = old => {
   if (!old) return 0;
@@ -103,14 +118,16 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
   const { placeId, jobId, players } = req.body || {};
   for (const x of players || []) {
     if (db[x.userId] && db[x.userId].blocked) continue;
+    const old = db[x.userId] || {};
     db[x.userId] = {
       userId: x.userId, name: x.name, displayName: x.displayName || x.name,
       placeId, jobId, lastSeen: Date.now(), left: false,
-      firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
-      farm: (db[x.userId] || {}).farm,
+      firstSeen: old.firstSeen || Date.now(),
+      farm: old.farm,
       playMs: addPlay(db[x.userId]),
-      items: (db[x.userId] || {}).items,
-      history: (db[x.userId] || {}).history || []
+      items: old.items,
+      history: old.history || [],
+      queueStatus: old.queueStatus || ''
     };
   }
   save(); res.json({ ok: true });
@@ -125,7 +142,6 @@ const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
   .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: 0 }));
 
-// กรองประวัติการเล่นแต่ละรอบ { gain: ตัวเลขที่ได้เพิ่ม, label: 'summer pearls' }
 const cleanLog = l => {
   if (!l || typeof l !== 'object') return null;
   const gain = Number(l.gain);
@@ -134,7 +150,6 @@ const cleanLog = l => {
   return { label, gain, time: Date.now() };
 };
 
-// สคริปต์ฝั่งผู้เล่น
 app.post('/api/ping', (req, res) => {
   const { userId, name, displayName, placeId, jobId, lookingFor, items, log } = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
@@ -148,7 +163,7 @@ app.post('/api/ping', (req, res) => {
   let history = (old && Array.isArray(old.history)) ? [...old.history] : [];
   if (parsedLog) {
     history.unshift(parsedLog);
-    if (history.length > 50) history.length = 50; // เก็บสูงสุด 50 รอบล่าสุด
+    if (history.length > 50) history.length = 50;
   }
 
   db[userId] = {
@@ -158,29 +173,25 @@ app.post('/api/ping', (req, res) => {
     farm: old && old.farm,
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
-    history
+    history,
+    queueStatus: (old && old.queueStatus) || ''
   };
   save(); res.json({ ok: true });
 });
 
 app.get('/api/players', needUser, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
-  res.json(sorted(Object.values(db).filter(p => !p.blocked && match(p, q)).map(view)).slice(0, 100));
+  res.json(sorted(Object.values(db).filter(p => !p.blocked && match(p, q, req.user)).map(p => view(p, req.user))).slice(0, 100));
 });
 app.get('/api/player/:id', needUser, (req, res) => {
   const p = db[req.params.id];
-  p && !p.blocked ? res.json(view(p)) : res.status(404).json({ error: 'not found' });
+  p && !p.blocked ? res.json(view(p, req.user)) : res.status(404).json({ error: 'not found' });
 });
 app.get('/api/stats', needUser, (req, res) => {
   const all = Object.values(db).filter(p => !p.blocked);
   res.json({ total: all.length, online: all.filter(isOnline).length });
 });
-app.get('/api/leaderboard', needUser, (req, res) => {
-  res.json(Object.values(db).filter(p => !p.blocked && (p.playMs || 0) > 0)
-    .sort((a, b) => b.playMs - a.playMs).slice(0, 20).map(view));
-});
 
-// ประกาศ/แจ้งเตือน: ทุกคนที่ล็อกอินดูได้ แอดมินเป็นคนสร้าง
 app.get('/api/notices', needUser, (req, res) => res.json(notices.slice(0, 30)));
 
 const avatarCache = {};
@@ -238,13 +249,22 @@ app.delete('/api/admin/users/:u', needAdmin, (req, res) => {
 });
 app.get('/api/admin/players', needAdmin, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
-  res.json(sorted(Object.values(db).filter(p => match(p, q)).map(view)).slice(0, 200));
+  res.json(sorted(Object.values(db).filter(p => match(p, q, req.user)).map(p => view(p, req.user))).slice(0, 200));
 });
 app.post('/api/admin/players/:id/block', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
   p.blocked = !!(req.body || {}).blocked; if (p.blocked) p.left = true;
-  save(); res.json(view(p));
+  save(); res.json(view(p, req.user));
 });
+
+// ตั้งค่าสถานะคิว (รอคิว / กำลังทำ / ยกเลิก / ล้างค่า)
+app.post('/api/admin/players/:id/queue', needAdmin, (req, res) => {
+  const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
+  const status = String((req.body || {}).status || '');
+  p.queueStatus = VALID_Q.includes(status) ? status : '';
+  save(); res.json(view(p, req.user));
+});
+
 const EVENTS = { summer: 'Summer Event', misty: 'Misty Village' };
 app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
@@ -256,11 +276,11 @@ app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
   const now = Date.now();
   p.farm = { events, item, startedAt: now, endsAt: mins ? now + mins * 60000 : null };
-  save(); res.json(view(p));
+  save(); res.json(view(p, req.user));
 });
 app.delete('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
-  delete p.farm; save(); res.json(view(p));
+  delete p.farm; save(); res.json(view(p, req.user));
 });
 app.delete('/api/admin/players/:id', needAdmin, (req, res) => {
   if (!db[req.params.id]) return bad(res, 'ไม่พบผู้เล่น', 404);
