@@ -239,14 +239,17 @@ app.post('/api/admin/players/:id/block', needAdmin, (req, res) => {
   p.blocked = !!(req.body || {}).blocked; if (p.blocked) p.left = true;
   save(); res.json(view(p));
 });
+const EVENTS = { summer: 'Summer Event', misty: 'Misty Village' };
 app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const p = db[req.params.id]; if (!p) return bad(res, 'ไม่พบผู้เล่น', 404);
-  const item = String((req.body || {}).item || '').trim().slice(0, 100);
+  const body = req.body || {};
+  const events = [...new Set(Array.isArray(body.events) ? body.events : [])].filter(k => EVENTS[k]);
+  if (!events.length) return bad(res, 'ติ๊กเลือกอย่างน้อย 1 อย่าง');
+  const item = events.map(k => EVENTS[k]).join(' + ');
   const mins = Math.floor(Number((req.body || {}).minutes) || 0);
-  if (!item) return bad(res, 'กรุณาใส่ชื่อสิ่งที่ฟาม');
   if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
   const now = Date.now();
-  p.farm = { item, startedAt: now, endsAt: mins ? now + mins * 60000 : null };
+  p.farm = { events, item, startedAt: now, endsAt: mins ? now + mins * 60000 : null };
   save(); res.json(view(p));
 });
 app.delete('/api/admin/players/:id/farm', needAdmin, (req, res) => {
