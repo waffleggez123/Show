@@ -68,8 +68,8 @@ input:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff26,
 .ov.open{opacity:1;visibility:visible}
 .panel{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;transform:translateY(28px) scale(.96);transition:transform .35s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 30px 80px #000a,0 0 60px #8f6bff22}
 .ov.open .panel{transform:none}
-.x,.hx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
-.x:hover,.hx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
+.x,.hx,.nx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
+.x:hover,.hx:hover,.nx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
 .hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding-right:30px}
 .hero h2{font:700 1.5rem/1.2 'Chakra Petch',sans-serif;margin:0;word-break:break-word}
 .hero p{margin:2px 0 8px;color:var(--sub)}
@@ -156,6 +156,50 @@ dd a{color:var(--violet);text-decoration:none}
 .hm b{display:block;font-weight:500;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm small{display:block;color:var(--sub);font-size:.8rem}
 .hg{font:700 1.1rem 'Chakra Petch',sans-serif;color:var(--on);flex:none}
+.bell{position:relative;width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--sub);cursor:pointer;display:grid;place-items:center;transition:all .2s;margin-left:4px}
+.bell:hover{color:#fff;border-color:var(--violet)}
+.bell:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.bell svg,.wbell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 8%}
+.bell.has{color:var(--text);border-color:#ff5fa277}
+.bell.has svg,.wbell svg{animation:wiggle 4s ease-in-out infinite}
+@keyframes wiggle{0%,84%,100%{transform:none}87%{transform:rotate(14deg)}90%{transform:rotate(-12deg)}93%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
+.bdg{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--pink);color:#fff;font:700 .68rem/18px 'Chakra Petch',sans-serif;text-align:center;box-shadow:0 0 12px #ff5fa288;animation:pop .4s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes pop{from{transform:scale(0)}}
+.nt.info,#ntoast.info{--c:var(--violet)}.nt.success,#ntoast.success{--c:var(--on)}.nt.warning,#ntoast.warning{--c:#ffb84d}
+.nlist{display:grid;gap:10px;margin-top:14px}
+.nt{display:flex;gap:12px;position:relative;background:var(--raise);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:14px;padding:12px 14px;animation:fade .35s both}
+.nt.un{background:linear-gradient(90deg,#ffffff12,var(--raise) 65%)}
+.nt.un::after{content:"";position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.nti{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#ffffff0d;color:var(--c)}
+.nti svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ntb{min-width:0;flex:1}
+.ntb b{display:block;font-weight:500;padding-right:16px;word-break:break-word}
+.ntb p{margin:4px 0 6px;opacity:.85;font-size:.92rem;word-break:break-word}
+.ntb small{display:block;color:var(--sub);font-size:.78rem;margin-top:2px}
+.wpanel{width:min(460px,100%)}
+.whead{display:flex;align-items:center;gap:14px}
+.wbell{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#8f6bff66,#ff5fa266);color:#fff}
+.wbell svg{width:24px;height:24px}
+.whead h3,.drawer h3{font:700 1.3rem 'Chakra Petch',sans-serif;margin:0}
+.whead small{color:var(--sub)}
+.wpanel .acts{margin-top:18px}
+.more{text-align:center;color:var(--sub);font-size:.85rem}
+#wov{z-index:70}
+#nov{z-index:55;padding:0;place-items:stretch end}
+.drawer{position:relative;width:min(400px,100%);height:100%;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:24px 18px;box-shadow:-20px 0 60px #000a;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+#nov.open .drawer{transform:none}
+.drawer h3{margin-right:44px}
+.linkbtn{all:unset;display:inline-block;margin-top:6px;color:var(--violet);cursor:pointer;font-size:.85rem}
+.linkbtn:hover{text-decoration:underline}
+#ntoast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-160%);z-index:65;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--c,var(--violet));border-radius:16px;padding:10px 18px 10px 10px;box-shadow:0 14px 44px #000a,0 0 30px #8f6bff44;cursor:pointer;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+#ntoast.show{transform:translate(-50%,0)}
+#ntoast small{display:block;color:var(--sub);font-size:.75rem}
+#ntoast b{font-weight:500}
+@media (max-width:640px){
+  #nov{place-items:end center}
+  .drawer{width:100%;height:82vh;border-left:0;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom));transform:translateY(100%)}
+  .me a{display:none}
+}
 </style>
 </head>
 <body>
@@ -163,6 +207,7 @@ dd a{color:var(--violet);text-decoration:none}
 <header>
   <div class="logo"><i></i>Roblox Status</div>
   <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหา</button><button data-tab="rank">อันดับ</button></nav>
+  <button class="bell" id="bell" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button>
   <div class="me" id="me"></div>
 </header>
 <main>
@@ -191,6 +236,18 @@ dd a{color:var(--violet);text-decoration:none}
   <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>ค้นหา</button>
   <button data-tab="rank"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>อันดับ</button>
 </nav>
+<div class="ov" id="wov" role="dialog" aria-modal="true" aria-label="ประกาศใหม่"><div class="panel wpanel">
+  <div class="whead"><span class="wbell"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg></span><div><h3>ประกาศใหม่</h3><small id="wcount"></small></div></div>
+  <div class="nlist" id="wlist"></div>
+  <div class="acts"><button class="btn ghost" id="wall">ดูทั้งหมด</button><button class="btn" id="wok">รับทราบ</button></div>
+</div></div>
+<div class="ov" id="nov" role="dialog" aria-modal="true" aria-label="การแจ้งเตือน"><aside class="drawer">
+  <button class="nx" aria-label="ปิด">×</button>
+  <h3>การแจ้งเตือน</h3>
+  <button class="linkbtn" id="readall">ทำเครื่องหมายว่าอ่านแล้วทั้งหมด</button>
+  <div class="nlist" id="nlist"></div>
+</aside></div>
+<div id="ntoast" role="status"></div>
 <div class="ov" id="hov" role="dialog" aria-modal="true" aria-label="ประวัติการเล่น"><div class="panel hpanel"><button class="hx" aria-label="ปิด">×</button><h3 id="hT">ประวัติการเล่น</h3><div class="hl" id="hList"></div></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
 
@@ -297,6 +354,67 @@ function setTab(k){
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
+/* ---------- แจ้งเตือน ---------- */
+let notices = [], seenKey = '', known = new Set(), drawerSeen = 0, memSeen = 0, toastT;
+const NI = {
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  success: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+  warning: '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>'
+};
+const getSeen = () => { try { return Number(localStorage.getItem(seenKey)) || 0; } catch { return memSeen; } };
+const setSeen = v => { memSeen = v; try { localStorage.setItem(seenKey, String(v)); } catch {} };
+const unread = () => notices.filter(n => n.createdAt > getSeen());
+function updateBell(){
+  const c = unread().length, b = $('#bdg');
+  $('#bell').classList.toggle('has', c > 0);
+  b.hidden = !c; b.textContent = c > 9 ? '9+' : c;
+}
+function markRead(){ if (notices.length) setSeen(Math.max(...notices.map(n => n.createdAt))); updateBell(); }
+const noticeCard = (n, un) => `<div class="nt ${NI[n.type] ? n.type : 'info'}${un ? ' un' : ''}"><span class="nti">${NI[n.type] || NI.info}</span><div class="ntb"><b>${esc(n.title)}</b>${n.body ? `<p>${esc(n.body).replace(/\n/g, '<br>')}</p>` : ''}<small>${fmtDT(n.createdAt)} · ${ago(n.createdAt)}</small></div></div>`;
+function renderDrawer(){
+  $('#nlist').innerHTML = notices.length ? notices.map(n => noticeCard(n, n.createdAt > drawerSeen)).join('') : '<div class="empty">ยังไม่มีการแจ้งเตือน</div>';
+}
+function openDrawer(){ drawerSeen = getSeen(); renderDrawer(); $('#ntoast').classList.remove('show'); $('#nov').classList.add('open'); }
+function closeDrawer(){ $('#nov').classList.remove('open'); markRead(); }
+function showWelcome(){
+  const un = unread(); if (!un.length) return;
+  $('#wcount').textContent = un.length + ' รายการที่ยังไม่ได้อ่าน';
+  $('#wlist').innerHTML = un.slice(0, 5).map(n => noticeCard(n, false)).join('') + (un.length > 5 ? `<div class="more">และอีก ${un.length - 5} รายการ ดูได้ที่แถบแจ้งเตือน</div>` : '');
+  $('#wov').classList.add('open');
+}
+function ackWelcome(){ $('#wov').classList.remove('open'); markRead(); }
+function closeNotices(){
+  if ($('#wov').classList.contains('open')) { ackWelcome(); return true; }
+  if ($('#nov').classList.contains('open')) { closeDrawer(); return true; }
+  return false;
+}
+function toastNotice(n){
+  const t = $('#ntoast');
+  t.className = (NI[n.type] ? n.type : 'info') + ' show';
+  t.innerHTML = `<span class="nti">${NI[n.type] || NI.info}</span><span><small>มีประกาศใหม่</small><b>${esc(n.title)}</b></span>`;
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 6000);
+}
+async function loadNotices(first){
+  try {
+    notices = await api('/api/notices');
+    updateBell();
+    if (first) { known = new Set(notices.map(n => n.id)); setTimeout(showWelcome, 700); return; }
+    const fresh = notices.filter(n => !known.has(n.id) && n.createdAt > getSeen());
+    notices.forEach(n => known.add(n.id));
+    if ($('#nov').classList.contains('open')) renderDrawer();
+    else if (fresh.length && !$('#wov').classList.contains('open')) toastNotice(fresh[0]);
+  } catch {}
+}
+function initNotices(username){ seenKey = 'ns:' + username; loadNotices(true); setInterval(() => loadNotices(false), 15000); }
+document.addEventListener('click', e => {
+  if (e.target.closest('#bell')) return openDrawer();
+  if (e.target.closest('.nx') || e.target.id === 'nov') return closeDrawer();
+  if (e.target.id === 'wok' || e.target.id === 'wov') return ackWelcome();
+  if (e.target.id === 'wall') { ackWelcome(); return openDrawer(); }
+  if (e.target.id === 'readall') { markRead(); drawerSeen = getSeen(); return renderDrawer(); }
+  if (e.target.closest('#ntoast')) return openDrawer();
+});
+
 /* ---------- โปรไฟล์ผู้เล่น ---------- */
 const EV = { summer: 'Summer Event', misty: 'Misty Village' };
 const evOf = label => /misty/i.test(label || '') ? 'misty' : /summer/i.test(label || '') ? 'summer' : '';
@@ -367,9 +485,10 @@ document.addEventListener('click', e => {
   if (e.target.closest('.hx') || e.target.id === 'hov') return $('#hov').classList.remove('open');
   if (e.target.closest('.x') || e.target.id === 'ov') return closeProfile();
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeNotices()) return; if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
 
 api('/api/me').then(u => {
+  initNotices(u.username);
   $('#me').innerHTML = (u.role === 'admin' ? '<a href="/admin.html">แอดมิน</a>' : '') + '<button id="out">ออกจากระบบ</button>';
   $('#out').onclick = () => fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login.html');
 }).catch(() => {});
