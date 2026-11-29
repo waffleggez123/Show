@@ -73,6 +73,16 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
 .nform label{display:block;color:var(--sub);font-size:.85rem;margin:14px 0 4px}
 .nform label:first-child{margin-top:0}
 .tag.amb{color:#ffb84d;background:#ffb84d1a}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sg{position:relative;display:block!important;text-align:center;padding:10px 6px;margin:0!important;border:1px solid var(--line);border-radius:12px;background:var(--raise);cursor:pointer;color:var(--text)!important;font-size:.9rem!important;transition:all .2s}
+.sg input{position:absolute;opacity:0;pointer-events:none}
+.sg:hover{border-color:var(--violet)}
+.sg:has(input:checked){border-color:var(--violet);background:#8f6bff33;box-shadow:0 0 18px #8f6bff44}
+.sg:has(input:focus-visible){outline:2px solid var(--violet);outline-offset:2px}
+.chipbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.chipbar button{font:inherit;font-size:.9rem;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
+.chipbar button.active{color:#fff;background:var(--violet);border-color:var(--violet);box-shadow:0 0 18px #8f6bff66}
+.stat.a{border-left-color:#ffb84d}
 </style>
 </head>
 <body>
@@ -82,7 +92,7 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
   <div class="top"><a href="/">กลับหน้าเว็บ</a><button id="out">ออกจากระบบ</button></div>
 </header>
 <main>
-  <div class="tabs" id="tabs"><button class="active" data-t="ov">ภาพรวม</button><button data-t="us">ผู้ใช้</button><button data-t="pl">ผู้เล่น</button><button data-t="nt">แจ้งเตือน</button></div>
+  <div class="tabs" id="tabs"><button class="active" data-t="ov">ภาพรวม</button><button data-t="us">ผู้ใช้</button><button data-t="pl">ผู้เล่น</button><button data-t="jb">คิวงาน</button><button data-t="nt">แจ้งเตือน</button></div>
 
   <section id="ov" class="pane">
     <h1>ภาพรวมระบบ</h1>
@@ -91,6 +101,9 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
       <div class="stat"><b id="oPl">–</b><span>ผู้เล่นทั้งหมด</span></div>
       <div class="stat p"><b id="oUs">–</b><span>บัญชีผู้ใช้เว็บ</span></div>
       <div class="stat r"><b id="oBl">–</b><span>ถูกบล็อก</span></div>
+      <div class="stat a"><b id="oQ">–</b><span>รอคิว</span></div>
+      <div class="stat g"><b id="oW">–</b><span>กำลังทำ</span></div>
+      <div class="stat r"><b id="oC">–</b><span>ยกเลิก</span></div>
     </div>
   </section>
 
@@ -110,6 +123,11 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
     <input id="pq" placeholder="ค้นหาชื่อหรือ User ID" autocomplete="off" style="margin-bottom:14px">
     <div id="pList"></div>
   </section>
+  <section id="jb" class="pane" hidden>
+    <h1>คิวงาน</h1>
+    <div class="chipbar" id="jbBar"></div>
+    <div id="jbList"></div>
+  </section>
   <section id="nt" class="pane" hidden>
     <h1>ส่งประกาศแจ้งเตือน</h1>
     <form class="box nform" id="ntForm">
@@ -127,6 +145,12 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
 </main>
 <div class="ov" id="fov"><form class="dlg" id="farmForm">
   <h2 id="fT">ตั้งค่าฟาม</h2>
+  <label>สถานะ</label>
+  <div class="seg">
+    <label class="sg"><input type="radio" name="st" value="queue">รอคิว</label>
+    <label class="sg"><input type="radio" name="st" value="working" checked>กำลังทำ</label>
+    <label class="sg"><input type="radio" name="st" value="cancelled">ยกเลิก</label>
+  </div>
   <label>ฟามอะไร (ติ๊กได้มากกว่า 1 อย่าง)</label>
   <div class="evs">
     <label class="ev"><input type="checkbox" name="ev" value="summer"><span class="tk"></span><span class="ic summer"></span><b>Summer Event</b></label>
@@ -138,7 +162,7 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
     <div><input id="fh" type="number" min="0" max="999" value="0"><span>ชั่วโมง</span></div>
     <div><input id="fm" type="number" min="0" max="999" value="0"><span>นาที</span></div>
   </div>
-  <p class="hint">ตั้งเวลาเริ่มนับถอยหลังทันทีที่กดบันทึก ถ้าใส่ 0 ทั้งหมด จะแสดงแค่ชื่อ ไม่มีเวลานับถอยหลัง</p>
+  <p class="hint">สถานะ "กำลังทำ" จะเริ่มนับถอยหลังทันทีที่กดบันทึก ส่วน "รอคิว" จะเก็บเวลาไว้ก่อนและเริ่มนับตอนกดเริ่มทำ ถ้าใส่ 0 ทั้งหมด จะแสดงแค่ชื่อ ไม่มีเวลานับถอยหลัง</p>
   <div class="dact"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" id="fc">ล้างค่า</button><button class="btn ghost" type="button" id="fx">ยกเลิก</button></div>
 </form></div>
 <div id="toast" role="status"></div>
@@ -158,7 +182,7 @@ async function call(url, method = 'GET', body){
 }
 async function loadOv(){
   const o = await call('/api/admin/overview');
-  $('#oOn').textContent = o.online; $('#oPl').textContent = o.players; $('#oUs').textContent = o.users; $('#oBl').textContent = o.blocked;
+  $('#oOn').textContent = o.online; $('#oPl').textContent = o.players; $('#oUs').textContent = o.users; $('#oBl').textContent = o.blocked; $('#oQ').textContent = o.queue; $('#oW').textContent = o.working; $('#oC').textContent = o.cancelled;
 }
 async function loadUsers(){
   const a = await call('/api/admin/users');
@@ -175,12 +199,15 @@ async function loadPlayers(){
 let P = {}, farmId = null;
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return [d && d + ' วัน', h && h + ' ชม.', (m || (!d && !h)) && m + ' นาที'].filter(Boolean).join(' '); };
-const farmTag = p => p.farm ? `<span class="tag on">ฟาม: ${esc(p.farm.item)}${p.farm.endsAt ? ' · ' + (p.farm.endsAt > p.now ? 'เหลือ ' + fmt(p.farm.endsAt - p.now) : 'เสร็จแล้ว') : ''}</span>` : '';
+const ST = { queue: ['รอคิว', 'amb'], working: ['กำลังทำ', 'on'], cancelled: ['ยกเลิก', 'red'] };
+const farmTag = p => p.farm ? `<span class="tag ${ST[p.farm.status || 'working'][1]}">${ST[p.farm.status || 'working'][0]}: ${esc(p.farm.item)}${(p.farm.status || 'working') === 'working' && p.farm.endsAt ? ' · ' + (p.farm.endsAt > p.now ? 'เหลือ ' + fmt(p.farm.endsAt - p.now) : 'เสร็จแล้ว') : ''}</span>` : '';
 function openFarm(id){
   farmId = id; const f = (P[id] || {}).farm;
   $('#fT').textContent = 'ตั้งค่าฟาม · ' + P[id].displayName;
   document.querySelectorAll('input[name=ev]').forEach(c => c.checked = !!(f && Array.isArray(f.events) && f.events.includes(c.value)));
-  const tot = f && f.endsAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0;
+  const tot = f ? (f.minutes != null ? f.minutes : f.endsAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0) : 0;
+  const st = (f && f.status) || 'working';
+  document.querySelectorAll('input[name=st]').forEach(r => r.checked = r.value === st);
   $('#fd').value = Math.floor(tot / 1440); $('#fh').value = Math.floor(tot % 1440 / 60); $('#fm').value = tot % 60;
   $('#fc').hidden = !f; $('#fov').classList.add('open'); setTimeout(() => document.querySelector('input[name=ev]').focus(), 60);
 }
@@ -190,12 +217,36 @@ $('#farmForm').addEventListener('submit', async e => {
   const minutes = (+$('#fd').value || 0) * 1440 + (+$('#fh').value || 0) * 60 + (+$('#fm').value || 0);
   const events = [...document.querySelectorAll('input[name=ev]:checked')].map(c => c.value);
   if (!events.length) return toast('ติ๊กเลือกอย่างน้อย 1 อย่าง', true);
-  try { await call('/api/admin/players/' + farmId + '/farm', 'POST', { events, minutes }); toast('บันทึกแล้ว'); closeFarm(); loadPlayers(); } catch {}
+  const status = (document.querySelector('input[name=st]:checked') || {}).value || 'working';
+  try { await call('/api/admin/players/' + farmId + '/farm', 'POST', { events, minutes, status }); toast('บันทึกแล้ว'); closeFarm(); refresh(); } catch {}
 });
-$('#fc').onclick = async () => { try { await call('/api/admin/players/' + farmId + '/farm', 'DELETE'); toast('ล้างค่าแล้ว'); closeFarm(); loadPlayers(); } catch {} };
+$('#fc').onclick = async () => { try { await call('/api/admin/players/' + farmId + '/farm', 'DELETE'); toast('ล้างค่าแล้ว'); closeFarm(); refresh(); } catch {} };
 $('#fx').onclick = closeFarm;
 $('#fov').addEventListener('click', e => { if (e.target.id === 'fov') closeFarm(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFarm(); });
+/* ---------- คิวงาน ---------- */
+let JB = { queue: [], working: [], cancelled: [] }, jbF = 'queue';
+const jbActs = p => {
+  const id = p.userId, st = p.farm.status || 'working';
+  const b = (s, label) => `<button data-a="st" data-id="${id}" data-s="${s}">${label}</button>`;
+  return (st === 'queue' ? b('working', 'เริ่มทำ') + b('cancelled', 'ยกเลิก')
+    : st === 'working' ? b('queue', 'กลับไปรอคิว') + b('cancelled', 'ยกเลิก')
+    : b('queue', 'เข้าคิวใหม่') + b('working', 'เริ่มทำ'))
+    + `<button data-a="farm" data-id="${id}">แก้ไข</button><button class="danger" data-a="jdel" data-id="${id}">ลบงาน</button>`;
+};
+const jbInfo = (p, st) => st === 'queue' ? 'คิวที่ ' + p.queuePos + ' · รอตั้งแต่ ' + new Date(p.farm.queuedAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : st === 'working' ? (p.farm.endsAt ? (p.farm.endsAt > p.now ? 'เหลือ ' + fmt(p.farm.endsAt - p.now) : 'เสร็จแล้ว') : 'ไม่ตั้งเวลา')
+  : p.farm.cancelledAt ? 'ยกเลิกเมื่อ ' + new Date(p.farm.cancelledAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+async function loadJobs(){
+  JB = await call('/api/admin/jobs');
+  Object.values(JB).flat().forEach(p => P[p.userId] = p);
+  $('#jbBar').innerHTML = Object.keys(ST).map(k => `<button data-jf="${k}" class="${k === jbF ? 'active' : ''}">${ST[k][0]} (${JB[k].length})</button>`).join('');
+  const a = JB[jbF];
+  $('#jbList').innerHTML = a.length ? a.map(p => `<div class="item"><div class="grow"><b>${esc(p.displayName)}</b><span class="tag ${p.online ? 'on' : ''}">${p.online ? 'ออนไลน์' : 'ออฟไลน์'}</span>${p.blocked ? '<span class="tag red">ถูกบล็อก</span>' : ''}<span class="tag ${ST[jbF][1]}">${esc(p.farm.item)}</span><small>@${esc(p.name)} · ID ${p.userId} · ${jbInfo(p, jbF)}</small></div>
+    <div class="acts">${jbActs(p)}</div></div>`).join('') : `<div class="empty">ไม่มีรายการ${ST[jbF][0]}</div>`;
+}
+$('#jbBar').addEventListener('click', e => { const b = e.target.closest('[data-jf]'); if (!b) return; jbF = b.dataset.jf; loadJobs(); });
+function refresh(){ loadOv(); if (!$('#pl').hidden) loadPlayers(); if (!$('#jb').hidden) loadJobs(); }
 const NT = { info: ['ทั่วไป', ''], success: ['ข่าวดี', 'on'], warning: ['สำคัญ', 'amb'] };
 async function loadNt(){
   const a = await call('/api/notices');
@@ -205,7 +256,7 @@ $('#ntForm').addEventListener('submit', async e => {
   e.preventDefault();
   try { await call('/api/admin/notices', 'POST', { title: $('#nti').value.trim(), body: $('#ntb').value.trim(), type: $('#ntt').value }); toast('ส่งประกาศแล้ว'); e.target.reset(); loadNt(); } catch {}
 });
-const loaders = { ov: loadOv, us: loadUsers, pl: loadPlayers, nt: loadNt };
+const loaders = { ov: loadOv, us: loadUsers, pl: loadPlayers, jb: loadJobs, nt: loadNt };
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
@@ -230,12 +281,14 @@ document.addEventListener('click', async e => {
     if (a === 'blk') { await call('/api/admin/players/' + id + '/block', 'POST', { blocked: b.dataset.b === '1' }); toast('อัปเดตแล้ว'); loadPlayers(); }
     if (a === 'ntdel') { if (!confirm('ลบประกาศนี้?')) return; await call('/api/admin/notices/' + id, 'DELETE'); toast('ลบประกาศแล้ว'); loadNt(); }
     if (a === 'farm') openFarm(id);
+    if (a === 'st') { await call('/api/admin/players/' + id + '/farm/status', 'PATCH', { status: b.dataset.s }); toast('เปลี่ยนสถานะเป็น' + ST[b.dataset.s][0] + 'แล้ว'); refresh(); }
+    if (a === 'jdel') { if (!confirm('ลบงานนี้ออกจากคิว?')) return; await call('/api/admin/players/' + id + '/farm', 'DELETE'); toast('ลบงานแล้ว'); refresh(); }
     if (a === 'rm') { if (!confirm('ลบข้อมูลผู้เล่นนี้? (ถ้าเขารันสคริปต์อีกจะกลับมา ใช้ "บล็อก" ถ้าไม่ต้องการให้กลับมา)')) return; await call('/api/admin/players/' + id, 'DELETE'); toast('ลบข้อมูลแล้ว'); loadPlayers(); }
   } catch {}
 });
 $('#out').onclick = () => fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login.html');
 call('/api/me').then(m => { me = m.username; loadOv(); });
-setInterval(() => { if (!$('#ov').hidden) loadOv(); }, 10000);
+setInterval(() => { if (!$('#ov').hidden) loadOv(); if (!$('#jb').hidden) loadJobs().catch(() => {}); }, 10000);
 </script>
 </body>
 </html>
