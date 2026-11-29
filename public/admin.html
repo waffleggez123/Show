@@ -14,9 +14,8 @@ header .logo{margin-right:auto}
 .top a:hover,.top button:hover{color:#fff;border-color:var(--violet)}
 .top{display:flex;gap:8px}
 main{max-width:900px;margin:auto;padding:22px 18px 60px}
-.tabs{display:flex;gap:4px;margin-bottom:26px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs{display:flex;gap:4px;margin-bottom:26px;border-bottom:1px solid var(--line);overflow-x:auto;position:relative}
 .tabs button{font:500 .95rem 'Prompt',sans-serif;color:var(--sub);background:none;border:0;padding:10px 16px;cursor:pointer;position:relative;white-space:nowrap}
-.tabs button::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--violet);box-shadow:0 0 12px var(--violet);transform:scaleX(0);transition:transform .3s}
 .tabs button.active{color:var(--text)}.tabs button.active::after{transform:scaleX(1)}
 .pane{animation:fade .4s both}
 h1{font:700 clamp(1.6rem,5vw,2.3rem)/1.2 'Chakra Petch',sans-serif;margin:0 0 20px}
@@ -83,6 +82,81 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
 .chipbar button{font:inherit;font-size:.9rem;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
 .chipbar button.active{color:#fff;background:var(--violet);border-color:var(--violet);box-shadow:0 0 18px #8f6bff66}
 .stat.a{border-left-color:#ffb84d}
+/* ===== FX: เอฟเฟกต์ร่วม ===== */
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#glow{position:fixed;left:0;top:0;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,#8f6bff30,#ff5fa210 45%,transparent 68%);pointer-events:none;z-index:-1;opacity:0;transition:opacity .5s;will-change:transform}
+.blob{translate:calc(var(--px,0) * 34px) calc(var(--py,0) * 34px);transition:translate .8s cubic-bezier(.2,.9,.3,1)}
+.rip{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffffff70,#ffffff00 65%);transform:scale(0);animation:ripple .65s ease-out forwards;pointer-events:none;z-index:0}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes blip{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes sweep{0%,55%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(230%) skewX(-20deg)}}
+@keyframes stripes{to{background-position:34px 0,0 0}}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+::selection{background:#8f6bff77;color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--violet),var(--pink));border-radius:99px;border:2px solid var(--ink)}
+::-webkit-scrollbar-track{background:transparent}
+.logo{background:linear-gradient(90deg,#fff,#b9a4ff,#ff9fcb,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+.ind{position:absolute;bottom:0;left:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--violet),var(--pink));box-shadow:0 0 16px var(--violet),0 0 4px var(--pink);transition:transform .5s cubic-bezier(.2,.9,.3,1.12),width .5s cubic-bezier(.2,.9,.3,1.12);pointer-events:none}
+.btn,.chips button,.acts button,.chipbar button,.dock button{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff3a,transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
+.btn:not(.ghost):hover::after{animation:sweep 1.1s ease}
+.ic.summer,.ic.misty{position:relative;overflow:hidden}
+.ic.summer::after,.ic.misty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-130%) skewX(-20deg);animation:sweep 3.6s ease-in-out infinite;pointer-events:none}
+.it .ic,.hi .ic{animation:bob 3.4s ease-in-out infinite}
+.it:nth-of-type(2) .ic{animation-delay:-1.4s}
+
+@keyframes arise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px);filter:blur(6px)}}
+.pane.anim .item,.pane.anim .stat{animation:arise .5s cubic-bezier(.2,.9,.3,1) both}
+.pane.anim .item:nth-child(2){animation-delay:45ms}.pane.anim .item:nth-child(3){animation-delay:90ms}.pane.anim .item:nth-child(4){animation-delay:135ms}.pane.anim .item:nth-child(5){animation-delay:180ms}.pane.anim .item:nth-child(6){animation-delay:225ms}.pane.anim .item:nth-child(7){animation-delay:270ms}.pane.anim .item:nth-child(8){animation-delay:315ms}.pane.anim .item:nth-child(9){animation-delay:360ms}.pane.anim .item:nth-child(10){animation-delay:405ms}
+.pane.anim .stat:nth-child(2){animation-delay:.05s}.pane.anim .stat:nth-child(3){animation-delay:.1s}.pane.anim .stat:nth-child(4){animation-delay:.15s}.pane.anim .stat:nth-child(5){animation-delay:.2s}.pane.anim .stat:nth-child(6){animation-delay:.25s}.pane.anim .stat:nth-child(7){animation-delay:.3s}
+h1{background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.item,.stat,.box{position:relative;transition:transform .25s cubic-bezier(.2,.9,.3,1),border-color .25s,box-shadow .25s}
+.item::after,.stat::after,.box::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#8f6bff30,transparent 62%);opacity:0;transition:opacity .3s;pointer-events:none}
+.item:hover::after,.stat:hover::after,.box:hover::after{opacity:1}
+.item:hover{border-color:#8f6bff66}
+.stat{overflow:hidden}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 34px #8f6bff26}
+.stat b{background:linear-gradient(90deg,#fff,#c9bcff);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.stat.g b{background-image:linear-gradient(90deg,#fff,#35f09a)}.stat.r b{background-image:linear-gradient(90deg,#fff,#ff8a94)}.stat.a b{background-image:linear-gradient(90deg,#fff,#ffb84d)}.stat.p b{background-image:linear-gradient(90deg,#fff,#ff5fa2)}
+.tag.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;animation:blip 1.6s infinite}
+.dlg{background:linear-gradient(180deg,#1c1842,var(--panel) 40%)}
+.ov.open .dlg{animation:panelglow 3.2s ease-in-out infinite alternate}
+@keyframes panelglow{to{box-shadow:0 30px 80px #000a,0 0 90px #8f6bff3d,0 0 28px #ff5fa222}}
+.dock{display:none}
+@media (max-width:640px){
+  header{padding:calc(14px + env(safe-area-inset-top)) 14px 0}
+  header .logo{font-size:1.1rem}
+  .top a,.top button{padding:7px 14px;min-height:36px}
+  main{padding:18px 14px calc(110px + env(safe-area-inset-bottom))}
+  #tabs{display:none}
+  h1{font-size:1.55rem;margin-bottom:16px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:12px 14px}.stat b{font-size:1.8rem}
+  .box{padding:14px;border-radius:16px}
+  .item{padding:12px 14px;gap:10px}
+  .grow{min-width:100%}
+  .grow small{word-break:break-word}
+  .item .acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acts button,.chipbar button{min-height:44px;font-size:.92rem;border-radius:12px}
+  .item .acts button:only-child{grid-column:1/-1}
+  input,select,textarea{font-size:16px}
+  .chipbar{overflow-x:auto;flex-wrap:nowrap;margin:0 -14px 14px;padding:2px 14px;scrollbar-width:none}
+  .chipbar button{flex:none}
+  .dlg{max-height:92vh;overflow:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .dact{flex-wrap:wrap}.dact .btn{flex:1 1 30%;min-height:46px}
+  .ev .ic{width:54px;height:54px}
+  #toast{bottom:calc(98px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);text-align:center}
+  .dock{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:#151229ee;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px #000a}
+  .dock button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 .7rem 'Prompt',sans-serif;color:var(--sub);background:none;border:0;border-radius:15px;padding:8px 2px;cursor:pointer;white-space:nowrap;position:relative;z-index:1;transition:color .25s}
+  .dock svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .dock button.active{color:#fff}
+  .dock .pill{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:15px;background:linear-gradient(135deg,var(--violet),#b06bff 60%,var(--pink));box-shadow:0 0 24px #8f6bffaa;transition:transform .5s cubic-bezier(.2,.9,.3,1.15),width .5s cubic-bezier(.2,.9,.3,1.15);z-index:0;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -92,7 +166,7 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
   <div class="top"><a href="/">กลับหน้าเว็บ</a><button id="out">ออกจากระบบ</button></div>
 </header>
 <main>
-  <div class="tabs" id="tabs"><button class="active" data-t="ov">ภาพรวม</button><button data-t="us">ผู้ใช้</button><button data-t="pl">ผู้เล่น</button><button data-t="jb">คิวงาน</button><button data-t="nt">แจ้งเตือน</button></div>
+  <div class="tabs" id="tabs"><button class="active" data-t="ov">ภาพรวม</button><button data-t="us">ผู้ใช้</button><button data-t="pl">ผู้เล่น</button><button data-t="jb">คิวงาน</button><button data-t="nt">แจ้งเตือน</button><i class="ind"></i></div>
 
   <section id="ov" class="pane">
     <h1>ภาพรวมระบบ</h1>
@@ -165,7 +239,87 @@ textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff
   <p class="hint">สถานะ "กำลังทำ" จะเริ่มนับถอยหลังทันทีที่กดบันทึก ส่วน "รอคิว" จะเก็บเวลาไว้ก่อนและเริ่มนับตอนกดเริ่มทำ ถ้าใส่ 0 ทั้งหมด จะแสดงแค่ชื่อ ไม่มีเวลานับถอยหลัง</p>
   <div class="dact"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" id="fc">ล้างค่า</button><button class="btn ghost" type="button" id="fx">ยกเลิก</button></div>
 </form></div>
+<nav class="dock" id="dock">
+  <button class="active" data-t="ov"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z"/></svg>ภาพรวม</button>
+  <button data-t="us"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .7 3.5 2.6 3.5 5.6"/></svg>ผู้ใช้</button>
+  <button data-t="pl"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M15.5 11h.01M18 14h.01"/></svg>ผู้เล่น</button>
+  <button data-t="jb"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>คิวงาน</button>
+  <button data-t="nt"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg>แจ้งเตือน</button>
+  <i class="pill"></i>
+</nav>
 <div id="toast" role="status"></div>
+<script>
+/* ===== FX: อนุภาคพื้นหลัง เคอร์เซอร์เรืองแสง ริปเปิล สปอตไลต์ ตัวชี้แท็บ ===== */
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const g = cv.getContext('2d'), COL = ['143,107,255', '255,95,162', '53,240,154'];
+  let W = 0, H = 0, dpr = 1, pts = [], mx = -9999, my = -9999, raf = 0;
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr);
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const n = Math.round(Math.min(72, innerWidth * innerHeight / 20000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3 * dpr, vy: (Math.random() - .5) * .3 * dpr, r: (Math.random() * 1.6 + .7) * dpr, c: COL[Math.random() * 3 | 0], t: Math.random() * 6.28 }));
+  }
+  function draw(){
+    g.clearRect(0, 0, W, H);
+    const L = 140 * dpr;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (!reduce) { p.x += p.vx; p.y += p.vy; p.t += .02; if (p.x < 0) p.x = W; else if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; else if (p.y > H) p.y = 0; }
+      const a = .45 + Math.sin(p.t) * .25;
+      g.fillStyle = `rgba(${p.c},${a})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.2832); g.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
+        if (d < L) { g.strokeStyle = `rgba(${p.c},${(1 - d / L) * .22})`; g.lineWidth = dpr * .8; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+      }
+      const d = Math.hypot(p.x - mx, p.y - my);
+      if (d < 190 * dpr) { g.strokeStyle = `rgba(${p.c},${(1 - d / (190 * dpr)) * .5})`; g.lineWidth = dpr; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(mx, my); g.stroke(); if (!reduce) { p.x += (mx - p.x) * .004; p.y += (my - p.y) * .004; } }
+    }
+  }
+  function loop(){ if (!document.hidden) draw(); raf = requestAnimationFrame(loop); }
+  size(); reduce ? draw() : loop();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) draw(); moveInds(); }, 150); });
+
+  // เคอร์เซอร์เรืองแสง + พารัลแลกซ์ + สปอตไลต์บนการ์ด
+  let glow = null, gx = 0, gy = 0, gq = 0;
+  if (fine && !reduce) { glow = document.createElement('div'); glow.id = 'glow'; document.body.prepend(glow); }
+  addEventListener('pointermove', e => {
+    mx = e.clientX * dpr; my = e.clientY * dpr;
+    if (glow) { gx = e.clientX; gy = e.clientY; if (!gq) gq = requestAnimationFrame(() => { gq = 0; glow.style.opacity = 1; glow.style.transform = `translate(${gx}px,${gy}px)`; }); }
+    if (!reduce) { const s = document.body.style; s.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3)); s.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3)); }
+    const t = e.target.closest && e.target.closest('.row,.item,.stat,.box');
+    if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+  addEventListener('pointerleave', () => { mx = my = -9999; if (glow) glow.style.opacity = 0; });
+  document.addEventListener('pointerleave', () => { mx = my = -9999; if (glow) glow.style.opacity = 0; });
+
+  // ริปเปิลตอนกดปุ่ม
+  document.addEventListener('pointerdown', e => {
+    if (reduce) return;
+    const b = e.target.closest && e.target.closest('.btn,.chips button,.acts button,.chipbar button,.dock button');
+    if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 700);
+  }, { passive: true });
+
+  // ตัวชี้แท็บที่เลื่อนตามแท็บที่เลือก (เมนูบน = เส้น, เมนูล่างมือถือ = แคปซูล)
+  window.moveInds = function(){
+    document.querySelectorAll('.tabs,.dock').forEach(box => {
+      const a = box.querySelector('button.active'), i = box.querySelector('.ind,.pill');
+      if (!a || !i || !a.offsetWidth) return;
+      const pad = box.classList.contains('tabs') ? parseFloat(getComputedStyle(a).paddingLeft) || 0 : 0;
+      i.style.width = (a.offsetWidth - pad * 2) + 'px'; i.style.transform = `translateX(${a.offsetLeft + pad}px)`;
+    });
+  };
+  addEventListener('load', () => moveInds());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveInds());
+})();
+
+</script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,9 +334,15 @@ async function call(url, method = 'GET', body){
   if (!r.ok) { toast(d.error || 'เกิดข้อผิดพลาด', true); throw 0; }
   return d;
 }
+function countTo(el, to){
+  const from = +el.dataset.v || 0; el.dataset.v = to;
+  if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now();
+  (function f(t){ const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+}
 async function loadOv(){
   const o = await call('/api/admin/overview');
-  $('#oOn').textContent = o.online; $('#oPl').textContent = o.players; $('#oUs').textContent = o.users; $('#oBl').textContent = o.blocked; $('#oQ').textContent = o.queue; $('#oW').textContent = o.working; $('#oC').textContent = o.cancelled;
+  [['#oOn', o.online], ['#oPl', o.players], ['#oUs', o.users], ['#oBl', o.blocked], ['#oQ', o.queue], ['#oW', o.working], ['#oC', o.cancelled]].forEach(([id, v]) => countTo($(id), v));
 }
 async function loadUsers(){
   const a = await call('/api/admin/users');
@@ -245,7 +405,7 @@ async function loadJobs(){
   $('#jbList').innerHTML = a.length ? a.map(p => `<div class="item"><div class="grow"><b>${esc(p.displayName)}</b><span class="tag ${p.online ? 'on' : ''}">${p.online ? 'ออนไลน์' : 'ออฟไลน์'}</span>${p.blocked ? '<span class="tag red">ถูกบล็อก</span>' : ''}<span class="tag ${ST[jbF][1]}">${esc(p.farm.item)}</span><small>@${esc(p.name)} · ID ${p.userId} · ${jbInfo(p, jbF)}</small></div>
     <div class="acts">${jbActs(p)}</div></div>`).join('') : `<div class="empty">ไม่มีรายการ${ST[jbF][0]}</div>`;
 }
-$('#jbBar').addEventListener('click', e => { const b = e.target.closest('[data-jf]'); if (!b) return; jbF = b.dataset.jf; loadJobs(); });
+$('#jbBar').addEventListener('click', e => { const b = e.target.closest('[data-jf]'); if (!b) return; jbF = b.dataset.jf; playAnim('jb'); loadJobs(); });
 function refresh(){ loadOv(); if (!$('#pl').hidden) loadPlayers(); if (!$('#jb').hidden) loadJobs(); }
 const NT = { info: ['ทั่วไป', ''], success: ['ข่าวดี', 'on'], warning: ['สำคัญ', 'amb'] };
 async function loadNt(){
@@ -257,12 +417,15 @@ $('#ntForm').addEventListener('submit', async e => {
   try { await call('/api/admin/notices', 'POST', { title: $('#nti').value.trim(), body: $('#ntb').value.trim(), type: $('#ntt').value }); toast('ส่งประกาศแล้ว'); e.target.reset(); loadNt(); } catch {}
 });
 const loaders = { ov: loadOv, us: loadUsers, pl: loadPlayers, jb: loadJobs, nt: loadNt };
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
-  Object.keys(loaders).forEach(k => $('#' + k).hidden = k !== b.dataset.t);
-  loaders[b.dataset.t]();
-});
+let animT;
+function playAnim(id){ const el = $('#' + id); el.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => el.classList.remove('anim'), 1300); }
+function goTab(t){
+  document.querySelectorAll('#tabs button[data-t],#dock button[data-t]').forEach(x => x.classList.toggle('active', x.dataset.t === t));
+  Object.keys(loaders).forEach(k => $('#' + k).hidden = k !== t);
+  playAnim(t); loaders[t](); moveInds();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+['#tabs', '#dock'].forEach(sel => $(sel).addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) goTab(b.dataset.t); }));
 $('#addForm').addEventListener('submit', async e => {
   e.preventDefault();
   try {
@@ -287,7 +450,7 @@ document.addEventListener('click', async e => {
   } catch {}
 });
 $('#out').onclick = () => fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login.html');
-call('/api/me').then(m => { me = m.username; loadOv(); });
+call('/api/me').then(m => { me = m.username; playAnim('ov'); loadOv(); moveInds(); });
 setInterval(() => { if (!$('#ov').hidden) loadOv(); if (!$('#jb').hidden) loadJobs().catch(() => {}); }, 10000);
 </script>
 </body>
