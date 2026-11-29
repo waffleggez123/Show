@@ -9,6 +9,7 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 const TIMEOUT = 60 * 1000;
 const DATA = path.join(__dirname, 'data.json');
 const USERS = path.join(__dirname, 'users.json');
+const NOTICES = path.join(__dirname, 'notices.json');
 
 const load = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 const db = load(DATA), users = load(USERS);
@@ -16,6 +17,8 @@ const timers = {};
 const saveFile = (f, obj) => { clearTimeout(timers[f]); timers[f] = setTimeout(() => fs.writeFile(f, JSON.stringify(obj), () => {}), 500); };
 const save = () => saveFile(DATA, db);
 const saveUsers = () => saveFile(USERS, users);
+const notices = (() => { const d = load(NOTICES); return Array.isArray(d) ? d : []; })();
+const saveNotices = () => saveFile(NOTICES, notices);
 
 /* ---------- รหัสผ่าน / บัญชีแอดมินเริ่มต้น ---------- */
 const hashPw = (pw, salt = crypto.randomBytes(16).toString('hex')) =>
@@ -177,6 +180,9 @@ app.get('/api/leaderboard', needUser, (req, res) => {
     .sort((a, b) => b.playMs - a.playMs).slice(0, 20).map(view));
 });
 
+// ประกาศ/แจ้งเตือน: ทุกคนที่ล็อกอินดูได้ แอดมินเป็นคนสร้าง
+app.get('/api/notices', needUser, (req, res) => res.json(notices.slice(0, 30)));
+
 const avatarCache = {};
 app.get('/api/avatars', needUser, async (req, res) => {
   const ids = String(req.query.ids || '').split(',').map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 100);
@@ -259,6 +265,22 @@ app.delete('/api/admin/players/:id/farm', needAdmin, (req, res) => {
 app.delete('/api/admin/players/:id', needAdmin, (req, res) => {
   if (!db[req.params.id]) return bad(res, 'ไม่พบผู้เล่น', 404);
   delete db[req.params.id]; save(); res.json({ ok: true });
+});
+
+app.post('/api/admin/notices', needAdmin, (req, res) => {
+  const b = req.body || {};
+  const title = String(b.title || '').trim().slice(0, 80);
+  const body = String(b.body || '').trim().slice(0, 500);
+  if (!title) return bad(res, 'กรุณาใส่หัวข้อประกาศ');
+  const type = ['info', 'success', 'warning'].includes(b.type) ? b.type : 'info';
+  const n = { id: crypto.randomBytes(6).toString('hex'), title, body, type, createdAt: Date.now(), by: req.user.username };
+  notices.unshift(n); if (notices.length > 50) notices.length = 50;
+  saveNotices(); res.json(n);
+});
+app.delete('/api/admin/notices/:id', needAdmin, (req, res) => {
+  const i = notices.findIndex(n => n.id === req.params.id);
+  if (i < 0) return bad(res, 'ไม่พบประกาศ', 404);
+  notices.splice(i, 1); saveNotices(); res.json({ ok: true });
 });
 
 app.listen(process.env.PORT || 3000, () => console.log('running'));
