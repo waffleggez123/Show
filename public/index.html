@@ -101,6 +101,15 @@ dd a{color:var(--violet);text-decoration:none}
 .blurn{filter:blur(5px);-webkit-user-select:none;user-select:none;display:inline-block}
 .il{display:flex;align-items:center;gap:10px;min-width:0}
 .it{align-items:center!important}
+.hero .lvl{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#8f6bff26;border:1px solid #8f6bff66;color:#c9b8ff;font:700 .78rem 'Chakra Petch',sans-serif;vertical-align:middle}
+.stat4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.stat4 .sc{display:flex;align-items:center;gap:8px;min-width:0;background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.stat4 .sc>div{min-width:0;flex:1}
+.stat4 small{display:block;color:var(--sub);font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat4 b{display:block;font:700 1rem 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat4 b.na{color:var(--sub);font-weight:500}
+.ic.gem{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237df9ff'/><stop offset='1' stop-color='%23247bff'/></linearGradient></defs><path d='M18 10h28l14 16-28 30L4 26z' fill='url(%23g)' stroke='%23d8fbff' stroke-width='2' stroke-linejoin='round'/><path d='M4 26h56M22 26l10 30 10-30M18 10l4 16 10-16 10 16 4-16' fill='none' stroke='%23ffffff99' stroke-width='1.5'/></svg>")}
+.ic.gold{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffe98a'/><stop offset='1' stop-color='%23d99a00'/></linearGradient></defs><path d='M6 50l8-16h36l8 16z' fill='url(%23g)' stroke='%23fff3b0' stroke-width='2' stroke-linejoin='round'/><path d='M18 34l6-14h16l6 14z' fill='url(%23g)' stroke='%23fff3b0' stroke-width='2' stroke-linejoin='round'/></svg>")}
 .jt{font:600 .9rem/1.25 'Chakra Petch',sans-serif;flex:none;text-align:right;max-width:44%;font-variant-numeric:tabular-nums}
 .jt.q{color:#ffb84d}.jt.w{color:var(--on)}.jt.c{color:#ff5f6d}
 .row .info em.fm{color:var(--sub)}
@@ -786,6 +795,11 @@ function jobList(p){
 }
 const guaranteeBars = f => (f.events || []).filter(k => /_g$/.test(k) && EV[k]).map(k => { const n = Math.max(0, Math.min(100, Math.round((f.progress || {})[k] || 0))); return `<div class="gb${n >= 100 ? ' done' : ''}"><div class="fbar"><i style="width:${n}%"></i></div><em>${n}%</em></div>`; }).join('');
 const jobLabel = (f, st) => st === 'working' ? (f.endsAt ? 'ระยะเวลาที่เหลือ' : 'ความสำเร็จ') : FS[st][0];
+const STAT4 = [['summer', /pearl|summer/i, 'Summer Pearls'], ['misty', /dawn|coin/i, 'Dawn Coins'], ['gem', /gem|เพชร/i, 'Gems'], ['gold', /gold|ทอง/i, 'Gold']];
+const stat4 = p => `<div class="stat4">${STAT4.map(([k, re, name]) => {
+  const it = (p.items || []).find(i => re.test(i.label || ''));
+  return `<div class="sc">${icon(k)}<div><small>${name}</small>${it ? `<b>${fmtNum(it.value)}</b>` : `<b class="na">-</b>`}</div></div>`;
+}).join('')}</div>`;
 function sheet(p){
   const f = p.farm, place = Number(p.placeId);
   const st = f ? (f.status || 'working') : '', c = f ? (FS[st] || FS.working)[1] : '';
@@ -806,10 +820,10 @@ function sheet(p){
   setTimeout(() => { const l = $('#panel .jlist'); if (l && keepScroll) l.scrollTop = keepScroll; }, 0);
   return `<button class="x" aria-label="ปิด">×</button><div class="jwrap">
     <div class="jleft">
-      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span></div></div>
+      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span>${p.level ? `<span class="lvl">Lv. ${fmtNum(p.level)}</span>` : ''}</div></div>
       ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
       ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${guaranteeBars(f)}${live}</div>` : ''}
-      ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
+      ${stat4(p)}
       ${got}
       <dl>
         ${f ? row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา') : ''}
