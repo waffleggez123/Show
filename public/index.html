@@ -178,6 +178,15 @@ dd a{color:var(--violet);text-decoration:none}
 .jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
+.fchip .ic.misty_g,.fchip .ic.megumin_g{width:56px;height:56px}
+.gb{margin-top:14px}
+.gb .gh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.gb .ic{width:52px;height:52px;flex:none}
+.gb .gh b{flex:1;font-weight:500;color:var(--on)}
+.gb .gh em{font:700 1.3rem 'Chakra Petch',sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.gb .fbar{margin:0 0 4px}
+.gb.done .fbar i{background:var(--on);box-shadow:0 0 14px var(--on)}
+.gb small{color:var(--sub);font-size:.8rem}.gb.done small{color:var(--on)}
 @media (max-width:760px){
   .jpanel{max-height:94vh;overflow:auto}
   .jwrap{display:block;height:auto}
@@ -753,6 +762,7 @@ function jobList(p){
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
 }
+const guaranteeBars = f => (f.events || []).filter(k => /_g$/.test(k) && EV[k]).map(k => { const n = Math.max(0, Math.min(100, Math.round((f.progress || {})[k] || 0))); return `<div class="gb${n >= 100 ? ' done' : ''}"><div class="gh">${icon(k)}<b>${EV[k]}</b><em>${n}%</em></div><div class="fbar"><i style="width:${n}%"></i></div><small>${n >= 100 ? 'สำเร็จแล้ว ✓' : 'ความสำเร็จ'}</small></div>`; }).join('');
 const jobLabel = (f, st) => st === 'working' ? (f.endsAt ? 'ระยะเวลาที่เหลือ' : 'ความสำเร็จ') : FS[st][0];
 function sheet(p){
   const f = p.farm, place = Number(p.placeId);
@@ -776,7 +786,7 @@ function sheet(p){
     <div class="jleft">
       <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span></div></div>
       ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
-      ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${live}</div>` : ''}
+      ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${guaranteeBars(f)}${live}</div>` : ''}
       ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
       ${got}
       <dl>
