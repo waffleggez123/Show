@@ -196,6 +196,7 @@ dd a{color:var(--violet);text-decoration:none}
 .jpill.active{color:var(--on);border-color:var(--on);background:#35f09a14}
 .jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .jbag .ic{width:76px;height:76px;padding:2px}
+.jbag .bimg{width:56px;height:56px;object-fit:contain;border-radius:8px;flex:none}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jbag .jsub{grid-column:1/-1;color:var(--sub);font-size:.8rem;margin:6px 2px 0}
 .jbag .jsub:first-child{margin-top:0}
@@ -769,11 +770,25 @@ let jtab = 'hist', jbag = 'all';
 const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู'], ['unit', 'ยูนิต']];
 // รูปประตู: ชื่อมีคำใน keywords ก็ใช้รูปนั้น ประตูที่ไม่ตรงอะไรเลยใช้รูปม่วงเป็นค่าเริ่มต้น
 const PORTAL_ICONS = { portal_sky: ['sky'], portal_explosion: ['explosion'], portal_red: [] };
+const assetUrls = {}; // assetId -> URL รูป (null = ไม่มีรูป)
 const bagIcon = i => {
+  if (i.image && assetUrls[i.image]) return `<img class="bimg" src="${esc(assetUrls[i.image])}" alt="" loading="lazy">`;
   if (bagCat(i) !== 'portal') return '';
   const k = Object.keys(PORTAL_ICONS).find(k => PORTAL_ICONS[k].some(w => i.label.toLowerCase().includes(w))) || 'portal_purple';
   return icon(k);
 };
+// โหลดรูปที่ยังไม่มี แล้ววาดหน้าโปรไฟล์ใหม่ครั้งเดียวถ้าได้รูปเพิ่ม
+async function hydrateBagImages(p) {
+  const need = [...new Set((p.bag || []).map(i => i.image).filter(id => id && !(id in assetUrls)))];
+  if (!need.length) return;
+  let got = false;
+  for (let k = 0; k < need.length; k += 50) {
+    const part = need.slice(k, k + 50);
+    try { const r = await api('/api/asset-thumbs?ids=' + part.join(',')); Object.assign(assetUrls, r); got = got || Object.keys(r).length > 0; } catch {}
+    part.forEach(id => { if (!(id in assetUrls)) assetUrls[id] = null; });
+  }
+  if (got && openId && players[openId]) setSheet(players[openId]);
+}
 const bagCat = i => ({ portal: 'portal', charm: 'charm', item: 'other' })[i.cat] || (/portal|ประตู/i.test(i.label) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other'); // เชื่อ cat ที่สคริปต์ส่งมาก่อน ค่อยเดาจากชื่อ
 function jobHead(p){
   const m = p.match, chars = p.characters || [];
@@ -879,7 +894,7 @@ function tickFarm(){
   $('#fbar').style.width = Math.min(100, Math.max(0, (now - f.startedAt) / (f.endsAt - f.startedAt) * 100)) + '%';
 }
 setInterval(tickFarm, 1000);
-function setSheet(p){ $('#panel').innerHTML = sheet(p); tickJob(); }
+function setSheet(p){ $('#panel').innerHTML = sheet(p); tickJob(); hydrateBagImages(p); }
 async function openProfile(id){
   if (openId !== id) { jtab = 'hist'; jbag = 'all'; }
   openId = id;
