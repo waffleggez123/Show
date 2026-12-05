@@ -65,12 +65,6 @@ h2{font:700 1.15rem 'Chakra Petch',sans-serif;margin:0 0 12px}
 .ev .ic{width:64px;height:64px;padding:6px}
 .ev:has(input[value$=_g]) .ic{width:104px;height:104px;padding:4px}
 .ev:has(input[value$=_g]){padding:18px 10px 14px}
-#gProg{display:grid;gap:8px;margin:0 0 12px}
-.gp{display:flex;align-items:center;gap:10px;background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px}
-.gp .ic{width:48px;height:48px}
-.gp b{flex:1;font-weight:500}
-.gp input{width:76px;text-align:right}
-.gp em{font-style:normal;color:var(--sub)}
 .ev .tk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:7px;border:2px solid var(--off);display:grid;place-items:center;transition:all .2s}
 .ev .tk::after{content:"";width:6px;height:11px;border:solid #06130d;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0) translate(-1px,-1px);transition:transform .2s}
 .ev:has(input:checked){border-color:var(--on);background:linear-gradient(160deg,#35f09a1f,var(--raise));box-shadow:0 0 24px #35f09a33}
@@ -262,8 +256,7 @@ h1{background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;
     <div><input id="fh" type="number" min="0" max="999" value="0"><span>ชั่วโมง</span></div>
     <div><input id="fm" type="number" min="0" max="999" value="0"><span>นาที</span></div>
   </div>
-  <div id="gProg"></div>
-  <p class="hint" id="gHint" hidden>ติ๊กการันตีแล้ว จะตั้งเวลาไม่ได้ (ไม่มีเวลานับถอยหลัง)</p>
+  <p class="hint" id="gHint" hidden>ติ๊กการันตีแล้ว จะตั้งเวลาไม่ได้ (% ความสำเร็จอ่านจากเกมอัตโนมัติ)</p>
   <p class="hint">สถานะ "กำลังทำ" จะเริ่มนับถอยหลังทันทีที่กดบันทึก ส่วน "รอคิว" จะเก็บเวลาไว้ก่อนและเริ่มนับตอนกดเริ่มทำ ถ้าใส่ 0 ทั้งหมด จะแสดงแค่ชื่อ ไม่มีเวลานับถอยหลัง</p>
   <div class="dact"><button class="btn" type="submit">บันทึก</button><button class="btn ghost" type="button" id="fc">ล้างค่า</button><button class="btn ghost" type="button" id="fx">ยกเลิก</button></div>
 </form></div>
@@ -391,15 +384,7 @@ const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor
 const ST = { queue: ['รอคิว', 'amb'], working: ['กำลังทำ', 'on'], cancelled: ['ยกเลิก', 'red'] };
 const farmTag = p => p.farm ? `<span class="tag ${ST[p.farm.status || 'working'][1]}">${ST[p.farm.status || 'working'][0]}: ${esc(p.farm.item)}${(p.farm.status || 'working') === 'working' && p.farm.endsAt ? ' · ' + (p.farm.endsAt > p.now ? 'เหลือ ' + fmt(p.farm.endsAt - p.now) : 'เสร็จแล้ว') : ''}</span>` : '';
 const GUA = ['misty_g', 'megumin_g'];
-let gProg = {};
-const GN = { misty_g: 'การันตี Misty', megumin_g: 'การันตี Megumin' };
-function renderProg(){
-  document.querySelectorAll('#gProg input').forEach(i => { gProg[i.dataset.k] = i.value; });
-  const on = [...document.querySelectorAll('input[name=ev]:checked')].map(c => c.value).filter(k => GUA.includes(k));
-  $('#gProg').innerHTML = on.map(k => `<div class="gp"><span class="ic ${k}"></span><b>${GN[k]} · ความสำเร็จ</b><input type="number" min="0" max="100" data-k="${k}" value="${+gProg[k] || 0}"><em>%</em></div>`).join('');
-}
 function syncGuarantee(){
-  renderProg();
   const g = [...document.querySelectorAll('input[name=ev]:checked')].some(c => GUA.includes(c.value));
   ['#fd', '#fh', '#fm'].forEach(q => { const el = $(q); el.disabled = g; if (g) el.value = 0; });
   $('.tri').style.opacity = g ? .4 : ''; $('#gHint').hidden = !g;
@@ -413,7 +398,7 @@ function openFarm(id){
   const st = (f && f.status) || 'working';
   document.querySelectorAll('input[name=st]').forEach(r => r.checked = r.value === st);
   $('#fd').value = Math.floor(tot / 1440); $('#fh').value = Math.floor(tot % 1440 / 60); $('#fm').value = tot % 60;
-  gProg = Object.assign({}, (f && f.progress) || {}); syncGuarantee();
+  syncGuarantee();
   $('#fc').hidden = !f; $('#fov').classList.add('open'); setTimeout(() => document.querySelector('input[name=ev]').focus(), 60);
 }
 const closeFarm = () => $('#fov').classList.remove('open');
@@ -423,7 +408,7 @@ $('#farmForm').addEventListener('submit', async e => {
   const minutes = events.some(k => GUA.includes(k)) ? 0 : (+$('#fd').value || 0) * 1440 + (+$('#fh').value || 0) * 60 + (+$('#fm').value || 0);
   if (!events.length) return toast('ติ๊กเลือกอย่างน้อย 1 อย่าง', true);
   const status = (document.querySelector('input[name=st]:checked') || {}).value || 'working';
-  try { await call('/api/admin/players/' + farmId + '/farm', 'POST', { events, minutes, status, progress: Object.fromEntries([...document.querySelectorAll('#gProg input')].map(i => [i.dataset.k, Math.max(0, Math.min(100, +i.value || 0))])) }); toast('บันทึกแล้ว'); closeFarm(); refresh(); } catch {}
+  try { await call('/api/admin/players/' + farmId + '/farm', 'POST', { events, minutes, status }); toast('บันทึกแล้ว'); closeFarm(); refresh(); } catch {}
 });
 $('#fc').onclick = async () => { try { await call('/api/admin/players/' + farmId + '/farm', 'DELETE'); toast('ล้างค่าแล้ว'); closeFarm(); refresh(); } catch {} };
 $('#fx').onclick = closeFarm;
