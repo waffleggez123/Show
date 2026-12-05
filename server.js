@@ -107,7 +107,7 @@ const view = (p, viewer, full) => ({
   farm: p.farm ? { ...p.farm, status: p.farm.status || 'working', progress: p.progress || {} } : null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [],
   history: p.history || [],
-  match: p.match || null, characters: p.characters || [], bag: p.bag || []
+  match: p.match || null, characters: p.characters || [], bag: p.bag || [], received: p.received || []
 });
 // ค้นหาด้วย @ชื่อ ได้เฉพาะของตัวเอง (กันการเดาชื่อของคนอื่น)
 const match = (p, q, viewer, full) => !q || ((full || canSeeName(p, viewer)) && p.name.toLowerCase().includes(q)) ||
@@ -131,7 +131,7 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       playMs: addPlay(db[x.userId]),
       items: (db[x.userId] || {}).items,
       history: (db[x.userId] || {}).history || [],
-      progress: (db[x.userId] || {}).progress, match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
+      received: (db[x.userId] || {}).received, progress: (db[x.userId] || {}).progress, match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
     };
   }
   save(); res.json({ ok: true });
@@ -203,7 +203,7 @@ app.post('/api/ping', (req, res) => {
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
     history,
-    progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
+    received: keep(body, 'received', cleanBag, old), progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
   save(); res.json({ ok: true });
 });
