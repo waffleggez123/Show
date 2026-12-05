@@ -197,6 +197,8 @@ dd a{color:var(--violet);text-decoration:none}
 .jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .jbag .ic{width:76px;height:76px;padding:2px}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.jbag .jsub{grid-column:1/-1;color:var(--sub);font-size:.8rem;margin:6px 2px 0}
+.jbag .jsub:first-child{margin-top:0}
 .jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
 .fchip .ic.misty_g,.fchip .ic.megumin_g{width:56px;height:56px}
 .gb{display:flex;align-items:center;gap:12px;margin-top:10px}
@@ -764,7 +766,7 @@ function renderHist(p){
 const fmtDur = m => { m = Math.round(m || 0); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), x = m % 60; return [d && d + ' วัน', h && h + ' ชม.', x && x + ' นาที'].filter(Boolean).join(' ') || 'ไม่กำหนดเวลา'; };
 const farmTotalMin = f => f.minutes != null ? f.minutes : (f.endsAt && f.startedAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0);
 let jtab = 'hist', jbag = 'all';
-const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู']];
+const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู'], ['unit', 'ยูนิต']];
 // รูปประตู: ชื่อมีคำใน keywords ก็ใช้รูปนั้น ประตูที่ไม่ตรงอะไรเลยใช้รูปม่วงเป็นค่าเริ่มต้น
 const PORTAL_ICONS = { portal_sky: ['sky'], portal_explosion: ['explosion'], portal_red: [] };
 const bagIcon = i => {
@@ -785,9 +787,16 @@ function jobHead(p){
 function jobList(p){
   if (jtab === 'items') { const a = p.received || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
   if (jtab === 'bag') {
-    const all = p.bag || [], cnt = k => all.filter(i => bagCat(i) === (k === 'all' ? 'other' : k)).length; // ทั้งหมด = ของที่ไม่ใช่ Charms/ประตู
+    const all = p.bag || [], cnt = k => k === 'unit' ? ((p.collection || []).length || (p.units || []).length) : all.filter(i => bagCat(i) === (k === 'all' ? 'other' : k)).length; // ทั้งหมด = ของที่ไม่ใช่ Charms/ประตู
     const a = all.filter(i => bagCat(i) === (jbag === 'all' ? 'other' : jbag));
     const pills = `<div class="jpills">${BAGCATS.map(([k, n]) => `<button class="jpill${jbag === k ? ' active' : ''}" data-b="${k}">${n}<b>${cnt(k)}</b></button>`).join('')}</div>`;
+    if (jbag === 'unit') {
+      const team = p.units || [], col = p.collection || [];
+      const ur = (u, tag) => `<div class="it"><span class="il"><span>${tag || ''}${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
+      return pills + (team.length || col.length
+        ? `<div class="jbag">${team.length ? `<div class="jsub">ทีมที่ใส่อยู่ · ${team.length}</div>` + team.map(u => ur(u, u.slot ? '#' + u.slot + ' ' : '')).join('') : ''}${col.length ? `<div class="jsub">ยูนิตทั้งหมด · ${col.length}</div>` + col.map(u => ur(u)).join('') : ''}</div>`
+        : `<div class="empty">ยังไม่มีข้อมูลยูนิต</div>`);
+    }
     return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
   }
   const h = p.history || [];
@@ -908,8 +917,10 @@ setTab('home');
 const m = location.hash.match(/^#u(\d+)$/); if (m) openProfile(+m[1]);
 setInterval(() => {
   tab === 'home' ? loadHome() : tab === 'search' ? loadSearch() : loadJobs();
-  if (openId) api('/api/player/' + openId).then(p => { players[openId] = p; if ($('#ov').classList.contains('open')) setSheet(p); }).catch(() => {});
 }, 10000);
+setInterval(() => {
+  if (openId) api('/api/player/' + openId).then(p => { players[openId] = p; if ($('#ov').classList.contains('open')) setSheet(p); }).catch(() => {});
+}, 5000);
 </script>
 </body>
 </html>
