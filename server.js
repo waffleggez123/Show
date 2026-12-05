@@ -178,16 +178,21 @@ const cleanLog = l => {
 };
 
 // สคริปต์ฝั่งผู้เล่น
+// ข้อมูลที่ส่งกลับให้สคริปต์ในเกม: บล็อกหรือไม่ / เวลาเซิร์ฟเวอร์ / เวลาจบงาน (ใช้เตะออกเมื่อหมดเวลา)
+const pingReply = p => ({
+  ok: true, blocked: !!(p && p.blocked), serverTime: Date.now(),
+  farm: p && p.farm && (p.farm.status || 'working') === 'working' ? { endsAt: p.farm.endsAt || null } : null
+});
 app.post('/api/ping', (req, res) => {
   const { userId, name, displayName, placeId, jobId, lookingFor, items, log } = req.body || {};
   const body = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
     return res.status(400).json({ error: 'bad request' });
   const old = db[userId];
-  if (old && old.blocked) return res.json({ ok: true });
+  if (old && old.blocked) return res.json(pingReply(old));
 
   const parsedLog = cleanLog(log);
-  if (!parsedLog && old && !old.left && Date.now() - old.lastSeen < 5000) return res.json({ ok: true });
+  if (!parsedLog && old && !old.left && Date.now() - old.lastSeen < 5000) return res.json(pingReply(old));
 
   let history = (old && Array.isArray(old.history)) ? [...old.history] : [];
   if (parsedLog) {
@@ -205,7 +210,7 @@ app.post('/api/ping', (req, res) => {
     history,
     received: keep(body, 'received', cleanBag, old), progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
-  save(); res.json({ ok: true });
+  save(); res.json(pingReply(db[userId]));
 });
 
 app.get('/api/players', needUser, (req, res) => {
