@@ -66,8 +66,8 @@ input:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff26,
 .ov.open{opacity:1;visibility:visible}
 .panel{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;transform:translateY(28px) scale(.96);transition:transform .35s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 30px 80px #000a,0 0 60px #8f6bff22}
 .ov.open .panel{transform:none}
-.x,.hx,.nx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
-.x:hover,.hx:hover,.nx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
+.x,.hx,.nx,.sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
+.x:hover,.hx:hover,.nx:hover,.sx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
 .hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding-right:30px}
 .hero h2{font:700 1.5rem/1.2 'Chakra Petch',sans-serif;margin:0;word-break:break-word}
 .hero p{margin:2px 0 8px;color:var(--sub)}
@@ -260,6 +260,27 @@ h1 .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);backgr
 @keyframes bootDm{from{transform:rotate(-200deg) scale(0);opacity:0}to{transform:rotate(45deg) scale(1)}}
 @keyframes bootOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#boot,#glow{display:none}}
+/* ===== Support ===== */
+.spbtn{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;color:var(--sub);background:none;border:1px solid var(--line);border-radius:50%;padding:0;cursor:pointer;transition:all .2s}
+header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
+.spbtn:hover{color:#fff;border-color:var(--violet)}
+.spbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sov{z-index:75}
+.spanel{width:min(440px,100%)}
+.spanel h3{font:700 1.3rem 'Chakra Petch',sans-serif;margin:0 40px 2px 0}
+.spanel p{margin:0 0 6px;color:var(--sub);font-size:.9rem}
+.spanel .empty{padding:26px 0}
+.sl{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;background:var(--raise);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+.sl:hover{border-color:var(--violet);box-shadow:0 6px 24px #8f6bff30;transform:translateY(-2px)}
+.sl .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 1.35rem 'Chakra Petch',sans-serif}
+.sl .si.fb{background:#1877f2}.sl .si.dc{background:#5865f2}
+.sl .si svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl .t{flex:1;min-width:0}
+.sl .t b{display:block;font-weight:500}
+.sl .t small{display:block;color:var(--sub);font-size:.8rem}
+.sl .go{flex:none;width:18px;height:18px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){.logo{font-size:1.05rem;gap:8px}.bell,.me{margin-left:0}}
+@media (max-width:380px){.logo{font-size:.95rem;gap:6px}.me button{padding:4px 9px}}
 </style>
 </head>
 <body>
@@ -269,6 +290,7 @@ h1 .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);backgr
   <div class="logo"><i></i>Roblox Status</div>
   <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหา</button><button data-tab="queue">รอคิว</button><button data-tab="working">กำลังทำ</button><button data-tab="cancel">ยกเลิก</button><i class="ind"></i></nav>
   <button class="bell" id="bell" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button>
+  <button class="spbtn" id="spBtn" aria-label="Support" title="Support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></button>
   <div class="me" id="me"></div>
 </header>
 <main>
@@ -322,6 +344,12 @@ h1 .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);backgr
   <div class="nlist" id="nlist"></div>
 </aside></div>
 <div id="ntoast" role="status"></div>
+<div class="ov" id="sov" role="dialog" aria-modal="true" aria-label="Support"><div class="panel spanel">
+  <button class="sx" aria-label="ปิด">×</button>
+  <h3>Support</h3>
+  <p>ติดต่อทีมงานได้ที่ช่องทางด้านล่าง</p>
+  <div id="slist"></div>
+</div></div>
 <div class="ov" id="hov" role="dialog" aria-modal="true" aria-label="ประวัติการเล่น"><div class="panel hpanel"><button class="hx" aria-label="ปิด">×</button><h3 id="hT">ประวัติการเล่น</h3><div class="hl" id="hList"></div></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
 
@@ -514,6 +542,30 @@ function setTab(k){
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
+/* ---------- Support ---------- */
+const SPL = [
+  ['fbMain', 'Facebook หลัก', 'เพจหลักสำหรับติดต่อและสอบถาม', 'fb'],
+  ['fbBackup', 'Facebook สำรอง', 'ใช้เมื่อเพจหลักเข้าไม่ได้', 'fb'],
+  ['discord', 'Discord', 'เข้าห้องช่วยเหลือ พูดคุยกับทีมงาน', 'dc']
+];
+const SPI = { fb: 'f', dc: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8.5 10.5h.01M15.5 10.5h.01"/></svg>' };
+const okUrl = u => /^https?:\/\//i.test(u || '');
+async function openSupport(){
+  $('#sov').classList.add('open');
+  $('#slist').innerHTML = '<div class="empty">กำลังโหลด...</div>';
+  try {
+    const s = await api('/api/support');
+    const a = SPL.filter(([k]) => okUrl(s[k]));
+    $('#slist').innerHTML = a.length ? a.map(([k, name, desc, c]) => `<a class="sl" href="${esc(s[k])}" target="_blank" rel="noopener noreferrer"><span class="si ${c}">${SPI[c]}</span><span class="t"><b>${name}</b><small>${desc}</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')
+      : '<div class="empty">ยังไม่มีช่องทางติดต่อ</div>';
+  } catch { $('#slist').innerHTML = '<div class="empty">โหลดไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; }
+}
+const closeSupport = () => $('#sov').classList.remove('open');
+document.addEventListener('click', e => {
+  if (e.target.closest('#spBtn')) return openSupport();
+  if (e.target.closest('.sx') || e.target.id === 'sov') return closeSupport();
+});
+
 /* ---------- แจ้งเตือน ---------- */
 let notices = [], seenKey = '', known = new Set(), drawerSeen = 0, memSeen = 0, toastT;
 const NI = {
@@ -544,6 +596,7 @@ function showWelcome(){
 }
 function ackWelcome(){ $('#wov').classList.remove('open'); markRead(); }
 function closeNotices(){
+  if ($('#sov').classList.contains('open')) { closeSupport(); return true; }
   if ($('#wov').classList.contains('open')) { ackWelcome(); return true; }
   if ($('#nov').classList.contains('open')) { closeDrawer(); return true; }
   return false;
