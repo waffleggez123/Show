@@ -106,7 +106,8 @@ const view = (p, viewer, full) => ({
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
   farm: p.farm ? { ...p.farm, status: p.farm.status || 'working' } : null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [],
-  history: p.history || []
+  history: p.history || [],
+  match: p.match || null, characters: p.characters || [], bag: p.bag || []
 });
 // ค้นหาด้วย @ชื่อ ได้เฉพาะของตัวเอง (กันการเดาชื่อของคนอื่น)
 const match = (p, q, viewer, full) => !q || ((full || canSeeName(p, viewer)) && p.name.toLowerCase().includes(q)) ||
@@ -129,7 +130,8 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       farm: (db[x.userId] || {}).farm,
       playMs: addPlay(db[x.userId]),
       items: (db[x.userId] || {}).items,
-      history: (db[x.userId] || {}).history || []
+      history: (db[x.userId] || {}).history || [],
+      match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
     };
   }
   save(); res.json({ ok: true });
@@ -144,6 +146,21 @@ const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
   .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: 0 }));
 
+// ข้อมูลแมตช์ / ตัวละคร / กระเป๋า (สคริปต์ฝั่งผู้เล่นส่งมา ถ้ายังไม่ส่งจะเป็นค่าว่าง)
+const cStr = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+const cleanMatch = m => {
+  if (!m || typeof m !== 'object') return null;
+  const w = Number(m.wave);
+  return { inMatch: m.inMatch !== false, mode: cStr(m.mode, 40), map: cStr(m.map, 60), difficulty: cStr(m.difficulty, 30),
+    tier: cStr(String(m.tier == null ? '' : m.tier), 10), wave: Number.isFinite(w) ? w : null, party: Math.max(0, Math.min(20, Number(m.party) || 0)) };
+};
+const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c && typeof c.name === 'string')
+  .map(c => ({ name: c.name.slice(0, 40), level: Number.isFinite(Number(c.level)) ? Number(c.level) : null }));
+const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
+  .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
+  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value) }));
+const keep = (body, key, clean, old) => key in body ? (clean(body[key]) || undefined) : (old && old[key]);
+
 // กรองประวัติการเล่นแต่ละรอบ { gain: ตัวเลขที่ได้เพิ่ม, label: 'summer pearls' }
 const cleanLog = l => {
   if (!l || typeof l !== 'object') return null;
@@ -156,6 +173,7 @@ const cleanLog = l => {
 // สคริปต์ฝั่งผู้เล่น
 app.post('/api/ping', (req, res) => {
   const { userId, name, displayName, placeId, jobId, lookingFor, items, log } = req.body || {};
+  const body = req.body || {};
   if (!Number.isInteger(userId) || userId <= 0 || typeof name !== 'string' || name.length > 50)
     return res.status(400).json({ error: 'bad request' });
   const old = db[userId];
@@ -177,7 +195,8 @@ app.post('/api/ping', (req, res) => {
     farm: old && old.farm,
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
-    history
+    history,
+    match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
   save(); res.json({ ok: true });
 });
