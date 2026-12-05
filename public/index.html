@@ -179,14 +179,11 @@ dd a{color:var(--violet);text-decoration:none}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
 .fchip .ic.misty_g,.fchip .ic.megumin_g{width:56px;height:56px}
-.gb{margin-top:14px}
-.gb .gh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.gb .ic{width:52px;height:52px;flex:none}
-.gb .gh b{flex:1;font-weight:500;color:var(--on)}
-.gb .gh em{font:700 1.3rem 'Chakra Petch',sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
-.gb .fbar{margin:0 0 4px}
+.gb{display:flex;align-items:center;gap:12px;margin-top:10px}
+.gb .fbar{flex:1;margin:0}
+.gb em{font:700 1.2rem 'Chakra Petch',sans-serif;font-style:normal;font-variant-numeric:tabular-nums;min-width:3.4ch;text-align:right}
+.gb.done em{color:var(--on)}
 .gb.done .fbar i{background:var(--on);box-shadow:0 0 14px var(--on)}
-.gb small{color:var(--sub);font-size:.8rem}.gb.done small{color:var(--on)}
 @media (max-width:760px){
   .jpanel{max-height:94vh;overflow:auto}
   .jwrap{display:block;height:auto}
@@ -762,7 +759,7 @@ function jobList(p){
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
 }
-const guaranteeBars = f => (f.events || []).filter(k => /_g$/.test(k) && EV[k]).map(k => { const n = Math.max(0, Math.min(100, Math.round((f.progress || {})[k] || 0))); return `<div class="gb${n >= 100 ? ' done' : ''}"><div class="gh">${icon(k)}<b>${EV[k]}</b><em>${n}%</em></div><div class="fbar"><i style="width:${n}%"></i></div><small>${n >= 100 ? 'สำเร็จแล้ว ✓' : 'ความสำเร็จ'}</small></div>`; }).join('');
+const guaranteeBars = f => (f.events || []).filter(k => /_g$/.test(k) && EV[k]).map(k => { const n = Math.max(0, Math.min(100, Math.round((f.progress || {})[k] || 0))); return `<div class="gb${n >= 100 ? ' done' : ''}"><div class="fbar"><i style="width:${n}%"></i></div><em>${n}%</em></div>`; }).join('');
 const jobLabel = (f, st) => st === 'working' ? (f.endsAt ? 'ระยะเวลาที่เหลือ' : 'ความสำเร็จ') : FS[st][0];
 function sheet(p){
   const f = p.farm, place = Number(p.placeId);
