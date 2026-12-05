@@ -774,7 +774,7 @@ const bagIcon = i => {
   const k = Object.keys(PORTAL_ICONS).find(k => PORTAL_ICONS[k].some(w => i.label.toLowerCase().includes(w))) || 'portal_purple';
   return icon(k);
 };
-const bagCat = i => (i.cat === 'portal' || /portal|ประตู/i.test(i.label)) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other';
+const bagCat = i => ({ portal: 'portal', charm: 'charm', item: 'other' })[i.cat] || (/portal|ประตู/i.test(i.label) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other'); // เชื่อ cat ที่สคริปต์ส่งมาก่อน ค่อยเดาจากชื่อ
 function jobHead(p){
   const m = p.match, chars = p.characters || [];
   let top;
