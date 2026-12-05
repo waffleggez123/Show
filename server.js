@@ -106,6 +106,7 @@ const view = (p, viewer, full) => ({
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
   farm: p.farm ? { ...p.farm, status: p.farm.status || 'working', progress: p.progress || {} } : null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [], level: p.level || null,
+  units: p.units || [], collection: p.collection || [], stage: p.stage || '',
   history: p.history || [],
   match: p.match || null, characters: p.characters || [], bag: p.bag || [], received: p.received || []
 });
@@ -130,6 +131,7 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       farm: (db[x.userId] || {}).farm,
       playMs: addPlay(db[x.userId]),
       items: (db[x.userId] || {}).items, level: (db[x.userId] || {}).level,
+      units: (db[x.userId] || {}).units, collection: (db[x.userId] || {}).collection,
       history: (db[x.userId] || {}).history || [],
       received: (db[x.userId] || {}).received, progress: (db[x.userId] || {}).progress, match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
     };
@@ -158,6 +160,11 @@ const cleanMatch = m => {
 };
 const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c && typeof c.name === 'string')
   .map(c => ({ name: c.name.slice(0, 40), level: Number.isFinite(Number(c.level)) ? Number(c.level) : null }));
+// ยูนิตที่ใส่อยู่ในทีม (สูงสุด 6 ช่อง) และยูนิตทั้งหมดในหน้า Collection
+const cleanUnits = a => !Array.isArray(a) ? null : a.slice(0, 6).filter(u => u && typeof u.name === 'string')
+  .map(u => ({ slot: Math.max(0, Math.min(6, Math.floor(Number(u.slot)) || 0)), name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
+const cleanCollection = a => !Array.isArray(a) ? null : a.slice(0, 400).filter(u => u && typeof u.name === 'string')
+  .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
 const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
   .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}) }));
@@ -176,7 +183,8 @@ const cleanLog = l => {
   const gain = Number(l.gain);
   if (!Number.isFinite(gain) || gain <= 0) return null;
   const label = typeof l.label === 'string' && l.label.trim() ? l.label.trim().slice(0, 40) : 'summer pearls';
-  return { label, gain, time: Date.now() };
+  const stage = cStr(l.stage, 60);
+  return { label, gain, time: Date.now(), ...(stage ? { stage } : {}) };
 };
 
 // สคริปต์ฝั่งผู้เล่น
@@ -210,6 +218,8 @@ app.post('/api/ping', (req, res) => {
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
     level: cleanLevel(body.level) ?? (old && old.level),
+    units: keep(body, 'units', cleanUnits, old), collection: keep(body, 'collection', cleanCollection, old),
+    stage: cStr(body.stage, 60) || undefined, // ชื่อด่านที่กำลังเล่น ส่งมาเฉพาะตอนอยู่ในด่าน (กลับ Lobby แล้วจะว่าง)
     history,
     received: keep(body, 'received', cleanBag, old), progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
