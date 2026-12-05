@@ -105,7 +105,7 @@ const view = (p, viewer, full) => ({
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
   farm: p.farm ? { ...p.farm, status: p.farm.status || 'working', progress: p.progress || {} } : null, now: Date.now(), playMs: p.playMs || 0,
-  items: p.items || [],
+  items: p.items || [], level: p.level || null,
   history: p.history || [],
   match: p.match || null, characters: p.characters || [], bag: p.bag || [], received: p.received || []
 });
@@ -129,7 +129,7 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       firstSeen: (db[x.userId] || {}).firstSeen || Date.now(),
       farm: (db[x.userId] || {}).farm,
       playMs: addPlay(db[x.userId]),
-      items: (db[x.userId] || {}).items,
+      items: (db[x.userId] || {}).items, level: (db[x.userId] || {}).level,
       history: (db[x.userId] || {}).history || [],
       received: (db[x.userId] || {}).received, progress: (db[x.userId] || {}).progress, match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
     };
@@ -142,6 +142,8 @@ app.post('/api/offline', apiKey, (req, res) => {
   save(); res.json({ ok: true });
 });
 
+// เลเวลผู้เล่น (จำนวนเต็มบวก) ถ้าค่าไม่ถูกต้องจะใช้ค่าเดิม
+const cleanLevel = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 && n < 100000 ? n : undefined; };
 const cleanItems = a => !Array.isArray(a) ? null : a.slice(0, 20)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(i.value))
   .map(i => ({ label: i.label.slice(0, 40), value: i.value, gain: 0 }));
@@ -207,6 +209,7 @@ app.post('/api/ping', (req, res) => {
     farm: old && old.farm,
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
+    level: cleanLevel(body.level) ?? (old && old.level),
     history,
     received: keep(body, 'received', cleanBag, old), progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
