@@ -158,7 +158,7 @@ const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c 
   .map(c => ({ name: c.name.slice(0, 40), level: Number.isFinite(Number(c.level)) ? Number(c.level) : null }));
 const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
-  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value) }));
+  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}) }));
 // % ความสำเร็จของการันตี อ่านจากเกม เช่น { misty_g: 40, megumin_g: 100 }
 const cleanProgress = o => {
   if (!o || typeof o !== 'object') return null;
