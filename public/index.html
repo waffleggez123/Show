@@ -754,7 +754,7 @@ function jobHead(p){
   return `<div class="jhead">${top}${cs}</div>`;
 }
 function jobList(p){
-  if (jtab === 'items') { const a = p.items || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
+  if (jtab === 'items') { const a = p.received || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
   if (jtab === 'bag') { const a = p.bag || []; return a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il"><span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : '<div class="empty">ยังไม่มีข้อมูลกระเป๋า</div>'; }
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
@@ -776,7 +776,7 @@ function sheet(p){
     const ks = Object.keys(sum);
     got = ks.length ? `<div class="items"><small>ได้ระหว่างงานนี้ · ${rounds.length} รอบ</small>${ks.map(k => `<div class="it"><span class="il">${evOf(k) ? icon(evOf(k)) : ''}<span>${esc(k)}</span></span><b>+${fmtNum(sum[k])}</b></div>`).join('')}</div>` : '';
   }
-  const tabs = [['hist', 'ประวัติการเล่น', (p.history || []).length], ['items', 'ไอเทมที่ได้รับ', (p.items || []).length], ['bag', 'กระเป๋า', (p.bag || []).length]];
+  const tabs = [['hist', 'ประวัติการเล่น', (p.history || []).length], ['items', 'ไอเทมที่ได้รับ', (p.received || []).length], ['bag', 'กระเป๋า', (p.bag || []).length]];
   const old = $('#panel .jlist'), keepScroll = old ? old.scrollTop : 0;
   setTimeout(() => { const l = $('#panel .jlist'); if (l && keepScroll) l.scrollTop = keepScroll; }, 0);
   return `<button class="x" aria-label="ปิด">×</button><div class="jwrap">
