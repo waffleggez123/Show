@@ -10,6 +10,7 @@ const TIMEOUT = 60 * 1000;
 const DATA = path.join(__dirname, 'data.json');
 const USERS = path.join(__dirname, 'users.json');
 const NOTICES = path.join(__dirname, 'notices.json');
+const SUPPORT = path.join(__dirname, 'support.json');
 
 const load = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 const db = load(DATA), users = load(USERS);
@@ -19,6 +20,9 @@ const save = () => saveFile(DATA, db);
 const saveUsers = () => saveFile(USERS, users);
 const notices = (() => { const d = load(NOTICES); return Array.isArray(d) ? d : []; })();
 const saveNotices = () => saveFile(NOTICES, notices);
+// ลิงก์ช่วยเหลือ: Facebook หลัก / Facebook สำรอง / Discord
+const support = Object.assign({ fbMain: '', fbBackup: '', discord: '' }, load(SUPPORT));
+const saveSupport = () => saveFile(SUPPORT, support);
 
 /* ---------- รหัสผ่าน / บัญชีแอดมินเริ่มต้น ---------- */
 const hashPw = (pw, salt = crypto.randomBytes(16).toString('hex')) =>
@@ -203,6 +207,9 @@ const jobsOf = (viewer, full) => {
 };
 app.get('/api/jobs', needUser, (req, res) => res.json(jobsOf(req.user, false)));
 
+// ลิงก์ Support: ทุกคนที่ล็อกอินดูได้ แอดมินเป็นคนแก้
+app.get('/api/support', needUser, (req, res) => res.json(support));
+
 // ประกาศ/แจ้งเตือน: ทุกคนที่ล็อกอินดูได้ แอดมินเป็นคนสร้าง
 app.get('/api/notices', needUser, (req, res) => res.json(notices.slice(0, 30)));
 
@@ -314,6 +321,34 @@ app.delete('/api/admin/players/:id/farm', needAdmin, (req, res) => {
 app.delete('/api/admin/players/:id', needAdmin, (req, res) => {
   if (!db[req.params.id]) return bad(res, 'ไม่พบผู้เล่น', 404);
   delete db[req.params.id]; save(); res.json({ ok: true });
+});
+
+/* ---------- ลิงก์ Support ---------- */
+const FB = ['facebook.com', 'fb.com', 'fb.me', 'm.me'];
+const SUPPORT_RULES = {
+  fbMain: { label: 'Facebook หลัก', hosts: FB },
+  fbBackup: { label: 'Facebook สำรอง', hosts: FB },
+  discord: { label: 'Discord ช่วยเหลือ', hosts: ['discord.gg', 'discord.com', 'discordapp.com'] }
+};
+// คืน '' ถ้าเว้นว่าง, null ถ้าลิงก์ไม่ถูกต้อง (รับเฉพาะ http/https และโดเมนที่กำหนด กันลิงก์แปลกๆ)
+const cleanLink = (v, hosts) => {
+  v = String(v == null ? '' : v).trim().slice(0, 300);
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  let u; try { u = new URL(v); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const h = u.hostname.toLowerCase();
+  return hosts.some(d => h === d || h.endsWith('.' + d)) ? u.href : null;
+};
+app.put('/api/admin/support', needAdmin, (req, res) => {
+  const b = req.body || {}, next = {};
+  for (const k of Object.keys(SUPPORT_RULES)) {
+    if (b[k] === undefined) { next[k] = support[k] || ''; continue; }
+    const v = cleanLink(b[k], SUPPORT_RULES[k].hosts);
+    if (v === null) return bad(res, 'ลิงก์ ' + SUPPORT_RULES[k].label + ' ไม่ถูกต้อง (ต้องเป็นลิงก์ของ ' + SUPPORT_RULES[k].hosts[0] + ')');
+    next[k] = v;
+  }
+  Object.assign(support, next); saveSupport(); res.json(support);
 });
 
 app.post('/api/admin/notices', needAdmin, (req, res) => {
