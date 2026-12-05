@@ -66,8 +66,8 @@ input:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff26,
 .ov.open{opacity:1;visibility:visible}
 .panel{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;transform:translateY(28px) scale(.96);transition:transform .35s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 30px 80px #000a,0 0 60px #8f6bff22}
 .ov.open .panel{transform:none}
-.x,.hx,.nx,.sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
-.x:hover,.hx:hover,.nx:hover,.sx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
+.x,.hx,.jx,.nx,.sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
+.x:hover,.hx:hover,.jx:hover,.nx:hover,.sx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
 .hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding-right:30px}
 .hero h2{font:700 1.5rem/1.2 'Chakra Petch',sans-serif;margin:0;word-break:break-word}
 .hero p{margin:2px 0 8px;color:var(--sub)}
@@ -138,7 +138,16 @@ dd a{color:var(--violet);text-decoration:none}
 .histbtn span{flex:1}
 .histbtn b{font:700 .95rem 'Chakra Petch',sans-serif;color:var(--violet)}
 .histbtn svg{width:18px;height:18px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#hov{z-index:60}
+#hov,#jov{z-index:60}
+.jobbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;font:500 .95rem 'Prompt',sans-serif;color:var(--on);background:#35f09a14;border:1px solid #35f09a55;border-radius:12px;padding:11px 16px;margin:-6px 0 16px;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s}
+.jobbtn:hover{background:#35f09a24;border-color:var(--on);box-shadow:0 6px 24px #35f09a26;transform:translateY(-2px)}
+.jobbtn:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.jobbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jpanel{max-height:85vh}
+.jpanel h3{font:700 1.2rem 'Chakra Petch',sans-serif;margin:0 40px 14px 0;word-break:break-word}
+.jpanel .farm{margin-bottom:12px}
+.jpct{float:right;font:700 1.05rem 'Chakra Petch',sans-serif;color:var(--on)}
+.jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
 .hpanel{max-height:80vh}
 .hpanel h3{font:700 1.2rem 'Chakra Petch',sans-serif;margin:0 40px 14px 0;word-break:break-word}
 .hl{display:grid;gap:8px}
@@ -384,6 +393,7 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
   <p>ติดต่อทีมงานได้ที่ช่องทางด้านล่าง</p>
   <div id="slist"></div>
 </div></div>
+<div class="ov" id="jov" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน"><div class="panel jpanel"><button class="jx" aria-label="ปิด">×</button><h3 id="jT">รายละเอียดงาน</h3><div id="jBody"></div></div></div>
 <div class="ov" id="hov" role="dialog" aria-modal="true" aria-label="ประวัติการเล่น"><div class="panel hpanel"><button class="hx" aria-label="ปิด">×</button><h3 id="hT">ประวัติการเล่น</h3><div class="hl" id="hList"></div></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
 
@@ -689,6 +699,44 @@ function renderHist(p){
     return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`;
   }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
 }
+const fmtDur = m => { m = Math.round(m || 0); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), x = m % 60; return [d && d + ' วัน', h && h + ' ชม.', x && x + ' นาที'].filter(Boolean).join(' ') || 'ไม่กำหนดเวลา'; };
+const farmTotalMin = f => f.minutes != null ? f.minutes : (f.endsAt && f.startedAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0);
+function renderJob(p){
+  const f = p && p.farm; if (!f) return;
+  const st = f.status || 'working', [label, c] = FS[st] || FS.working;
+  const qp = st === 'queue' && p.queuePos ? ' · คิวที่ ' + p.queuePos : '';
+  const total = farmTotalMin(f);
+  const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  let live = '';
+  if (st === 'working' && f.endsAt && f.startedAt) live = `<div class="farm ${st}"><span class="jpct" id="jpct"></span><small>ความคืบหน้า</small><div class="fbar"><i id="jbar"></i></div><div class="ft" id="jrem"></div></div>`;
+  // ไอเทมที่ได้จากรอบที่เล่นระหว่างงานนี้ (นับจากเวลาเริ่มงาน)
+  let got = '';
+  if (st === 'working' && f.startedAt) {
+    const rounds = (p.history || []).filter(x => x.time >= f.startedAt), sum = {};
+    rounds.forEach(x => { const k = x.label || 'summer pearls'; sum[k] = (sum[k] || 0) + (Number(x.gain) || 0); });
+    const ks = Object.keys(sum);
+    got = ks.length ? `<div class="items"><small>ได้ระหว่างงานนี้ · ${rounds.length} รอบ</small>${ks.map(k => `<div class="it"><span class="il">${evOf(k) ? icon(evOf(k)) : ''}<span>${esc(k)}</span></span><b>+${fmtNum(sum[k])}</b></div>`).join('')}</div>` : '<p class="jsum">ยังไม่มีรอบที่เล่นหลังเริ่มงานนี้</p>';
+  }
+  $('#jT').textContent = 'รายละเอียดงาน · ' + p.displayName;
+  $('#jBody').innerHTML = `<div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}</div>${live}${got}
+  <dl>
+    ${row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา')}
+    ${row('เข้าคิวเมื่อ', f.queuedAt ? fmtDT(f.queuedAt) : '')}
+    ${row('เริ่มงานเมื่อ', f.startedAt ? fmtDT(f.startedAt) : '')}
+    ${row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '')}
+    ${row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '')}
+  </dl>`;
+  tickJob();
+}
+function tickJob(){
+  const p = players[openId], f = p && p.farm, el = $('#jrem');
+  if (!f || !el || (f.status || 'working') !== 'working' || !f.endsAt) return;
+  const now = Date.now() + skew, left = f.endsAt - now, pct = Math.min(100, Math.max(0, (now - f.startedAt) / (f.endsAt - f.startedAt) * 100));
+  el.textContent = left > 0 ? 'เหลืออีก ' + fmtLeft(left) : 'ฟามเสร็จแล้ว ✓';
+  el.classList.toggle('done', left <= 0);
+  $('#jbar').style.width = pct + '%'; $('#jpct').textContent = Math.floor(pct) + '%';
+}
+setInterval(tickJob, 1000);
 function farmCard(p){
   const f = p.farm, st = f.status || 'working', [label, c] = FS[st] || FS.working;
   const qp = st === 'queue' && p.queuePos ? ' · คิวที่ ' + p.queuePos : '';
@@ -701,7 +749,7 @@ function sheet(p){
   return `<button class="x" aria-label="ปิด">×</button>
   <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p>${badge(p)}</div></div>
   ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
-  ${p.farm ? farmCard(p) : ''}
+  ${p.farm ? farmCard(p) + '<button class="jobbtn" id="jobBtn"><span>รายละเอียดงาน</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button>' : ''}
   ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
   ${histHtml}
   <dl>
@@ -725,7 +773,7 @@ function tickFarm(){
   $('#fbar').style.width = Math.min(100, Math.max(0, (now - f.startedAt) / (f.endsAt - f.startedAt) * 100)) + '%';
 }
 setInterval(tickFarm, 1000);
-function setSheet(p){ $('#panel').innerHTML = sheet(p); tickFarm(); if ($('#hov').classList.contains('open')) renderHist(p); }
+function setSheet(p){ $('#panel').innerHTML = sheet(p); tickFarm(); if ($('#hov').classList.contains('open')) renderHist(p); if ($('#jov').classList.contains('open')) { p.farm ? renderJob(p) : $('#jov').classList.remove('open'); } }
 async function openProfile(id){
   openId = id;
   const pn = $('#panel'); pn.dataset.anim = '1'; clearTimeout(pn._t); pn._t = setTimeout(() => { delete pn.dataset.anim; }, 1100);
@@ -738,18 +786,20 @@ async function openProfile(id){
   catch { if (!players[id]) $('#panel').innerHTML = '<button class="x" aria-label="ปิด">×</button><div class="empty">ไม่พบผู้เล่นคนนี้</div>'; }
 }
 function closeProfile(){
-  $('#hov').classList.remove('open');
+  $('#hov').classList.remove('open'); $('#jov').classList.remove('open');
   openId = null; $('#ov').classList.remove('open');
   history.replaceState(null, '', location.pathname + location.search);
 }
 document.addEventListener('click', e => {
   const r = e.target.closest('.row');
   if (r) return openProfile(+r.dataset.id);
+  if (e.target.closest('#jobBtn')) { renderJob(players[openId]); return $('#jov').classList.add('open'); }
+  if (e.target.closest('.jx') || e.target.id === 'jov') return $('#jov').classList.remove('open');
   if (e.target.closest('#histBtn')) { renderHist(players[openId]); return $('#hov').classList.add('open'); }
   if (e.target.closest('.hx') || e.target.id === 'hov') return $('#hov').classList.remove('open');
   if (e.target.closest('.x') || e.target.id === 'ov') return closeProfile();
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeNotices()) return; if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeNotices()) return; if ($('#jov').classList.contains('open')) $('#jov').classList.remove('open'); else if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
 
 api('/api/me').then(u => {
   initNotices(u.username);
