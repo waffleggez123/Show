@@ -217,10 +217,8 @@ h1{background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;
     <div id="ntList"></div>
   </section>
   <section id="sp" class="pane" hidden>
-    <h1>Support</h1>
-    <div id="spList"></div>
+    <h1>ลิงก์ Support</h1>
     <form class="box nform" id="spForm">
-      <h2>ตั้งค่าลิงก์ช่วยเหลือ</h2>
       <label for="sfm">Facebook หลัก</label>
       <input id="sfm" autocomplete="off" autocapitalize="off" inputmode="url" placeholder="https://www.facebook.com/ชื่อเพจ">
       <label for="sfb">Facebook สำรอง</label>
@@ -229,7 +227,7 @@ h1{background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;
       <input id="sdc" autocomplete="off" autocapitalize="off" inputmode="url" placeholder="https://discord.gg/โค้ดเชิญ">
       <button class="btn" style="margin-top:16px">บันทึกลิงก์</button>
     </form>
-    <p class="hint" style="margin:-8px 0 14px">เว้นว่างได้ถ้ายังไม่มี ลิงก์ Facebook รับเฉพาะ facebook.com / fb.com / fb.me / m.me ส่วน Discord รับ discord.gg / discord.com</p>
+    <p class="hint" style="margin:-8px 0 14px">ลิงก์ที่บันทึกจะแสดงให้ผู้ใช้ทุกคนเห็นที่ปุ่ม Support ในหน้าเว็บ ช่องไหนเว้นว่างไว้ ช่องนั้นจะไม่แสดง ลิงก์ Facebook รับเฉพาะ facebook.com / fb.com / fb.me / m.me ส่วน Discord รับ discord.gg / discord.com</p>
   </section>
 </main>
 <div class="ov" id="fov"><form class="dlg" id="farmForm">
@@ -433,18 +431,14 @@ $('#ntForm').addEventListener('submit', async e => {
   try { await call('/api/admin/notices', 'POST', { title: $('#nti').value.trim(), body: $('#ntb').value.trim(), type: $('#ntt').value }); toast('ส่งประกาศแล้ว'); e.target.reset(); loadNt(); } catch {}
 });
 /* ---------- Support ---------- */
-const SP = [['fbMain', 'Facebook หลัก', 'f', '#sfm'], ['fbBackup', 'Facebook สำรอง', 'f', '#sfb'], ['discord', 'Discord ช่วยเหลือ', 'D', '#sdc']];
-let SPV = {};
+const SP = [['fbMain', '#sfm'], ['fbBackup', '#sfb'], ['discord', '#sdc']];
 async function loadSp(){
-  SPV = await call('/api/support');
-  $('#spList').innerHTML = SP.map(([k, name, ic]) => SPV[k]
-    ? `<div class="item"><span class="ic lg">${ic}</span><div class="grow"><b>${name}</b><small>${esc(SPV[k])}</small></div><div class="acts"><button data-a="spopen" data-id="${k}">เปิดลิงก์</button><button data-a="spcopy" data-id="${k}">คัดลอก</button></div></div>`
-    : `<div class="item"><span class="ic lg">${ic}</span><div class="grow"><b>${name}</b><span class="tag amb">ยังไม่ได้ตั้งลิงก์</span></div></div>`).join('');
-  SP.forEach(([k, , , sel]) => $(sel).value = SPV[k] || '');
+  const v = await call('/api/support');
+  SP.forEach(([k, sel]) => $(sel).value = v[k] || '');
 }
 $('#spForm').addEventListener('submit', async e => {
   e.preventDefault();
-  try { SPV = await call('/api/admin/support', 'PUT', Object.fromEntries(SP.map(([k, , , sel]) => [k, $(sel).value.trim()]))); toast('บันทึกลิงก์แล้ว'); loadSp(); } catch {}
+  try { await call('/api/admin/support', 'PUT', Object.fromEntries(SP.map(([k, sel]) => [k, $(sel).value.trim()]))); toast('บันทึกลิงก์แล้ว'); loadSp(); } catch {}
 });
 const loaders = { ov: loadOv, us: loadUsers, pl: loadPlayers, jb: loadJobs, nt: loadNt, sp: loadSp };
 let animT;
@@ -473,8 +467,6 @@ document.addEventListener('click', async e => {
     if (a === 'del') { if (!confirm('ลบผู้ใช้ ' + u + ' ?')) return; await call('/api/admin/users/' + encodeURIComponent(u), 'DELETE'); toast('ลบผู้ใช้แล้ว'); loadUsers(); }
     if (a === 'blk') { await call('/api/admin/players/' + id + '/block', 'POST', { blocked: b.dataset.b === '1' }); toast('อัปเดตแล้ว'); loadPlayers(); }
     if (a === 'ntdel') { if (!confirm('ลบประกาศนี้?')) return; await call('/api/admin/notices/' + id, 'DELETE'); toast('ลบประกาศแล้ว'); loadNt(); }
-    if (a === 'spopen') { if (SPV[id]) window.open(SPV[id], '_blank', 'noopener,noreferrer'); }
-    if (a === 'spcopy') { navigator.clipboard.writeText(SPV[id] || '').then(() => toast('คัดลอกลิงก์แล้ว'), () => toast('คัดลอกไม่สำเร็จ', true)); }
     if (a === 'farm') openFarm(id);
     if (a === 'st') { await call('/api/admin/players/' + id + '/farm/status', 'PATCH', { status: b.dataset.s }); toast('เปลี่ยนสถานะเป็น' + ST[b.dataset.s][0] + 'แล้ว'); refresh(); }
     if (a === 'jdel') { if (!confirm('ลบงานนี้ออกจากคิว?')) return; await call('/api/admin/players/' + id + '/farm', 'DELETE'); toast('ลบงานแล้ว'); refresh(); }
