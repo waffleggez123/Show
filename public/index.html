@@ -261,9 +261,9 @@ h1 .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);backgr
 @keyframes bootOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#boot,#glow{display:none}}
 /* ===== Support ===== */
-.spbtn{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;color:var(--sub);background:none;border:1px solid var(--line);border-radius:50%;padding:0;cursor:pointer;transition:all .2s}
+.spbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:36px;padding:0 16px;font:500 .9rem 'Prompt',sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:all .2s}
 header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
-.spbtn:hover{color:#fff;border-color:var(--violet)}
+.spbtn:hover{border-color:var(--violet);box-shadow:0 6px 22px #8f6bff30}
 .spbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sov{z-index:75}
 .spanel{width:min(440px,100%)}
@@ -278,8 +278,30 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
 .sl .t{flex:1;min-width:0}
 .sl .t b{display:block;font-weight:500}
 .sl .t small{display:block;color:var(--sub);font-size:.8rem}
+/* เมนูย่อย: สถานะการฟาร์ม */
+.dd{position:relative;display:flex}
+.tabs .ddb{display:inline-flex;align-items:center;gap:6px}
+.ddb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.dd.open .ddb svg,.dd:not(.shut):hover .ddb svg{transform:rotate(180deg)}
+.ddm{position:absolute;top:100%;left:50%;min-width:100%;padding-top:10px;z-index:45;opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1),visibility .2s}
+.dd.open .ddm,.dd:not(.shut):hover .ddm{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.ddm .in{display:grid;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000a,0 0 40px #8f6bff22}
+.tabs .ddm button{display:block;width:100%;text-align:left;white-space:nowrap;padding:9px 16px;border-radius:10px;font-size:.95rem}
+.tabs .ddm button:hover{background:var(--raise);color:var(--text)}
+.tabs .ddm button.active{background:#8f6bff26;color:#fff}
+/* หน้าแรก: ข้อความหลัก */
+.hh{padding:10px 0 30px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.hh h1{font-size:clamp(2.1rem,6.6vw,3.7rem);line-height:1.18;margin:0 0 14px}
+.hh p{margin:0 0 22px;color:var(--sub);font-size:1.05rem;max-width:34em}
+.hha{max-width:400px}
+.pane h2.onl{font:700 clamp(1.5rem,4.6vw,2.1rem)/1.2 'Chakra Petch',sans-serif;margin:0 0 6px;background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pane h2.onl .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 18px #35f09a55);display:inline-block;min-width:.6em}
+@media (max-width:640px){.hh{padding-top:0}.hh p{font-size:.95rem}}
+@media (min-width:901px){header,main{max-width:920px}}
+@media (max-width:900px){.spbtn{width:36px;padding:0;border-radius:50%}.spbtn span{display:none}}
+@media (min-width:641px) and (max-width:806px){.logo{font-size:1.05rem;gap:8px}.tabs button{padding:8px 7px}.me a,.me button{padding:4px 9px}}
 .sl .go{flex:none;width:18px;height:18px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:640px){.logo{font-size:1.05rem;gap:8px}.bell,.me{margin-left:0}}
+@media (max-width:640px){.logo{font-size:1.05rem;gap:8px}.bell,.me{margin-left:0}.spbtn{width:36px;padding:0;border-radius:50%}.spbtn span{display:none}}
 @media (max-width:380px){.logo{font-size:.95rem;gap:6px}.me button{padding:4px 9px}}
 </style>
 </head>
@@ -288,15 +310,27 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
 <div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div>
 <header>
   <div class="logo"><i></i>Roblox Status</div>
-  <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหา</button><button data-tab="queue">รอคิว</button><button data-tab="working">กำลังทำ</button><button data-tab="cancel">ยกเลิก</button><i class="ind"></i></nav>
+  <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหารายชื่อ</button>
+    <div class="dd" id="dd">
+      <button class="ddb" id="ddb" aria-haspopup="menu" aria-expanded="false">สถานะการฟาร์ม<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="ddm" role="menu"><div class="in">
+        <button role="menuitem" data-tab="queue">รอคิว</button><button role="menuitem" data-tab="working">กำลังทำ</button><button role="menuitem" data-tab="cancel">ยกเลิก</button>
+      </div></div>
+    </div>
+    <i class="ind"></i></nav>
   <button class="bell" id="bell" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button>
-  <button class="spbtn" id="spBtn" aria-label="Support" title="Support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></button>
   <div class="me" id="me"></div>
+  <button class="spbtn" id="spBtn" aria-label="Support"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19c0 1.7-1.8 3-4.5 3H12"/></svg><span>Support</span></button>
 </header>
 <main>
   <section id="home" class="pane">
+    <div class="hh">
+      <h1>เวลาเป็นของคุณ<br>ส่วนงานฟาร์มเป็นของเรา</h1>
+      <p>ดูคิว งานที่กำลังทำ และคนที่ออนไลน์ได้ในที่เดียว</p>
+      <div class="acts hha"><button class="btn" data-go="working">ดูสถานะการฟาร์ม</button><button class="btn ghost" data-go="search">ค้นหารายชื่อ</button></div>
+    </div>
     <div class="live"><i></i>อัปเดตสด ทุก 10 วินาที</div>
-    <h1><span class="num" id="sOn">0</span> คนออนไลน์ตอนนี้</h1>
+    <h2 class="onl"><span class="num" id="sOn">0</span> คนออนไลน์ตอนนี้</h2>
     <p class="sub">จากทั้งหมด <span id="sAll">0</span> คนในระบบ</p>
     <div id="homeList"></div>
   </section>
@@ -417,7 +451,8 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
       const a = box.querySelector('button.active'), i = box.querySelector('.ind,.pill');
       if (!a || !i || !a.offsetWidth) return;
       const pad = box.classList.contains('tabs') ? parseFloat(getComputedStyle(a).paddingLeft) || 0 : 0;
-      i.style.width = (a.offsetWidth - pad * 2) + 'px'; i.style.transform = `translateX(${a.offsetLeft + pad}px)`;
+      let x = a.offsetLeft, o = a.offsetParent; while (o && o !== box) { x += o.offsetLeft; o = o.offsetParent; }
+      i.style.width = (a.offsetWidth - pad * 2) + 'px'; i.style.transform = `translateX(${x + pad}px)`;
     });
   };
   addEventListener('load', () => moveInds());
@@ -533,9 +568,17 @@ $('#chips').addEventListener('click', e => {
   document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b));
   loadSearch();
 });
+const FARM_TABS = ['queue', 'working', 'cancel'];
+function closeDd(){ $('#dd').classList.remove('open'); $('#ddb').setAttribute('aria-expanded', 'false'); }
+$('#ddb').onclick = () => { const d = $('#dd'); d.classList.remove('shut'); $('#ddb').setAttribute('aria-expanded', d.classList.toggle('open')); };
+$('#dd').addEventListener('click', e => { if (e.target.closest('.ddm button')) { $('#dd').classList.add('shut'); closeDd(); } });
+$('#dd').addEventListener('mouseleave', () => $('#dd').classList.remove('shut'));
+document.addEventListener('click', e => { if (!e.target.closest('#dd')) closeDd(); });
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go));
 function setTab(k){
   tab = k;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
+  $('#ddb').classList.toggle('active', FARM_TABS.includes(k));
   ['home', 'search', 'queue', 'working', 'cancel'].forEach(id => $('#' + id).hidden = id !== k);
   k === 'home' ? loadHome() : k === 'search' ? loadSearch() : loadJobs();
   moveInds();
@@ -596,6 +639,7 @@ function showWelcome(){
 }
 function ackWelcome(){ $('#wov').classList.remove('open'); markRead(); }
 function closeNotices(){
+  if ($('#dd').classList.contains('open')) { closeDd(); return true; }
   if ($('#sov').classList.contains('open')) { closeSupport(); return true; }
   if ($('#wov').classList.contains('open')) { ackWelcome(); return true; }
   if ($('#nov').classList.contains('open')) { closeDrawer(); return true; }
