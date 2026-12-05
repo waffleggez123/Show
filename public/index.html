@@ -184,8 +184,8 @@ dd a{color:var(--violet);text-decoration:none}
 .jpill:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .jpill b{font:700 .8rem 'Chakra Petch',sans-serif;opacity:.8}
 .jpill.active{color:var(--on);border-color:var(--on);background:#35f09a14}
-.jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.jbag .ic{width:48px;height:48px}
+.jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.jbag .ic{width:76px;height:76px;padding:2px}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
 .fchip .ic.misty_g,.fchip .ic.megumin_g{width:56px;height:56px}
@@ -775,8 +775,8 @@ function jobHead(p){
 function jobList(p){
   if (jtab === 'items') { const a = p.received || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
   if (jtab === 'bag') {
-    const all = p.bag || [], cnt = k => k === 'all' ? all.length : all.filter(i => bagCat(i) === k).length;
-    const a = jbag === 'all' ? all : all.filter(i => bagCat(i) === jbag);
+    const all = p.bag || [], cnt = k => all.filter(i => bagCat(i) === (k === 'all' ? 'other' : k)).length; // ทั้งหมด = ของที่ไม่ใช่ Charms/ประตู
+    const a = all.filter(i => bagCat(i) === (jbag === 'all' ? 'other' : jbag));
     const pills = `<div class="jpills">${BAGCATS.map(([k, n]) => `<button class="jpill${jbag === k ? ' active' : ''}" data-b="${k}">${n}<b>${cnt(k)}</b></button>`).join('')}</div>`;
     return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
   }
