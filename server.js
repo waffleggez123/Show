@@ -54,7 +54,7 @@ const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '4mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((req, res, next) => { const u = readToken(cookies(req).sid); req.user = u && users[u] ? users[u] : null; next(); });
 
@@ -161,13 +161,18 @@ const cleanMatch = m => {
 const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c && typeof c.name === 'string')
   .map(c => ({ name: c.name.slice(0, 40), level: Number.isFinite(Number(c.level)) ? Number(c.level) : null }));
 // ยูนิตที่ใส่อยู่ในทีม (สูงสุด 6 ช่อง) และยูนิตทั้งหมดในหน้า Collection
+const cDigits = v => String(v == null ? '' : v).replace(/\D/g, '').slice(0, 20);
+const unitExtra = u => ({ ...(cStr(u.trait, 40) ? { trait: cStr(u.trait, 40) } : {}), ...(cDigits(u.traitImage) ? { traitImage: cDigits(u.traitImage) } : {}) });
 const cleanUnits = a => !Array.isArray(a) ? null : a.slice(0, 6).filter(u => u && typeof u.name === 'string')
-  .map(u => ({ slot: Math.max(0, Math.min(6, Math.floor(Number(u.slot)) || 0)), name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
+  .map(u => ({ slot: Math.max(0, Math.min(6, Math.floor(Number(u.slot)) || 0)), name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null, ...unitExtra(u) }));
 const cleanCollection = a => !Array.isArray(a) ? null : a.slice(0, 400).filter(u => u && typeof u.name === 'string')
-  .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
-const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
+  .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null, ...unitExtra(u) }));
+const BAG_CATS = ['portal', 'charm', 'item'];
+const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 500)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
-  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}) }));
+  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value),
+    ...(BAG_CATS.includes(i.cat) ? { cat: i.cat } : {}),
+    ...(cDigits(i.image) ? { image: cDigits(i.image) } : {}) }));
 // % ความสำเร็จของการันตี อ่านจากเกม เช่น { misty_g: 40, megumin_g: 100 }
 const cleanProgress = o => {
   if (!o || typeof o !== 'object') return null;
