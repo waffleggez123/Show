@@ -771,16 +771,16 @@ function renderJob(p){
   const keepScroll = $('#jBody .jlist') ? $('#jBody .jlist').scrollTop : 0;
   $('#jBody').innerHTML = `<div class="jwrap">
     <div class="jleft">
-      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p>${badge(p)}</div></div>
+      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span></div></div>
       <div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}${live}</div>
+      ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
       ${got}
       <dl>
         ${row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา')}
-        ${row('เริ่มงานเมื่อ', f.startedAt ? fmtDT(f.startedAt) : '')}
         ${row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '')}
         ${row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '')}
         ${row('เวลาเล่นรวม', fmtPlay(p.playMs))}
-        ${row(p.online ? 'สถานะ' : 'เห็นล่าสุด', p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen))}
+        ${p.online ? '' : row('เห็นล่าสุด', ago(p.lastSeen))}
       </dl>
     </div>
     <div class="jright">
