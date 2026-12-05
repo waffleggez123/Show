@@ -104,7 +104,7 @@ const view = (p, viewer, full) => ({
   ...(full || canSeeName(p, viewer) ? { name: p.name, nameHidden: false } : { name: maskName(p), nameHidden: true }),
   online: isOnline(p), lastSeen: p.lastSeen, placeId: p.placeId, lookingFor: p.lookingFor || '',
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
-  farm: p.farm ? { ...p.farm, status: p.farm.status || 'working' } : null, now: Date.now(), playMs: p.playMs || 0,
+  farm: p.farm ? { ...p.farm, status: p.farm.status || 'working', progress: p.progress || {} } : null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [],
   history: p.history || [],
   match: p.match || null, characters: p.characters || [], bag: p.bag || []
@@ -131,7 +131,7 @@ app.post('/api/heartbeat', apiKey, (req, res) => {
       playMs: addPlay(db[x.userId]),
       items: (db[x.userId] || {}).items,
       history: (db[x.userId] || {}).history || [],
-      match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
+      progress: (db[x.userId] || {}).progress, match: (db[x.userId] || {}).match, characters: (db[x.userId] || {}).characters, bag: (db[x.userId] || {}).bag
     };
   }
   save(); res.json({ ok: true });
@@ -159,6 +159,13 @@ const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c 
 const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
   .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value) }));
+// % ความสำเร็จของการันตี อ่านจากเกม เช่น { misty_g: 40, megumin_g: 100 }
+const cleanProgress = o => {
+  if (!o || typeof o !== 'object') return null;
+  const r = {};
+  for (const k of GUARANTEE) if (k in o) r[k] = Math.max(0, Math.min(100, Math.round(Number(o[k]) || 0)));
+  return r;
+};
 const keep = (body, key, clean, old) => key in body ? (clean(body[key]) || undefined) : (old && old[key]);
 
 // กรองประวัติการเล่นแต่ละรอบ { gain: ตัวเลขที่ได้เพิ่ม, label: 'summer pearls' }
@@ -196,7 +203,7 @@ app.post('/api/ping', (req, res) => {
     playMs: addPlay(old),
     items: cleanItems(items) || (old && old.items),
     history,
-    match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
+    progress: keep(body, 'progress', cleanProgress, old), match: keep(body, 'match', cleanMatch, old), characters: keep(body, 'characters', cleanChars, old), bag: keep(body, 'bag', cleanBag, old)
   };
   save(); res.json({ ok: true });
 });
@@ -322,9 +329,7 @@ app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const mins = events.some(k => GUARANTEE.includes(k)) ? 0 : Math.floor(Number(body.minutes) || 0);
   if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
   const prev = p.farm || {};
-  const progress = {};
-  for (const k of events) if (GUARANTEE.includes(k)) progress[k] = Math.max(0, Math.min(100, Math.round(Number((body.progress || {})[k]) || 0)));
-  const f = { events, item, minutes: mins, progress, status: prev.status || 'working', queuedAt: prev.queuedAt || Date.now() };
+  const f = { events, item, minutes: mins, status: prev.status || 'working', queuedAt: prev.queuedAt || Date.now() };
   // ถ้าสถานะเดิมเป็นกำลังทำและไม่ได้เปลี่ยน ให้เริ่มนับเวลาใหม่ตามที่ตั้ง (เหมือนเดิม)
   p.farm = applyStatus(f, status, Date.now());
   save(); res.json(view(p, null, true));
