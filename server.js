@@ -278,6 +278,26 @@ app.get('/api/avatars', needUser, async (req, res) => {
   res.json(out);
 });
 
+// รูปไอเทม/ประตู: แปลง Asset ID ที่สคริปต์ส่งมาเป็น URL รูป (ผ่านเซิร์ฟเวอร์ กันปัญหา CORS และแคชไว้)
+const assetCache = {};
+app.get('/api/asset-thumbs', needUser, async (req, res) => {
+  const ids = [...new Set(String(req.query.ids || '').split(',').filter(s => /^\d{1,20}$/.test(s)))].slice(0, 100);
+  const need = ids.filter(id => !assetCache[id] || Date.now() - assetCache[id].t > (assetCache[id].url ? 6 * 3600e3 : 600e3));
+  if (need.length) {
+    try {
+      const r = await fetch('https://thumbnails.roblox.com/v1/assets?assetIds=' + need.join(',') + '&size=150x150&format=Png&isCircular=false');
+      const j = await r.json();
+      for (const d of j.data || []) {
+        if (d.state === 'Completed' && d.imageUrl) assetCache[d.targetId] = { url: d.imageUrl, t: Date.now() };
+        else if (d.state !== 'Pending') assetCache[d.targetId] = { url: null, t: Date.now() };
+      }
+    } catch {}
+  }
+  const out = {};
+  for (const id of ids) if (assetCache[id] && assetCache[id].url) out[id] = assetCache[id].url;
+  res.json(out);
+});
+
 /* ---------- หลังบ้านแอดมิน ---------- */
 const pub = u => ({ username: u.username, role: u.role, createdAt: u.createdAt });
 const validName = n => /^[A-Za-z0-9_.-]{3,20}$/.test(n || '');
