@@ -106,7 +106,7 @@ const view = (p, viewer, full) => ({
   firstSeen: p.firstSeen || p.lastSeen, blocked: !!p.blocked,
   farm: p.farm ? { ...p.farm, status: p.farm.status || 'working', progress: p.progress || {} } : null, now: Date.now(), playMs: p.playMs || 0,
   items: p.items || [], level: p.level || null,
-  units: p.units || [], collection: p.collection || [], stage: p.stage || '',
+  units: p.units || [], stage: p.stage || '',
   history: p.history || [],
   match: p.match || null, characters: p.characters || [], bag: p.bag || [], received: p.received || []
 });
@@ -230,9 +230,10 @@ app.get('/api/players', needUser, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
   res.json(sorted(Object.values(db).filter(p => !p.blocked && match(p, q, req.user)).map(p => view(p, req.user))).slice(0, 100));
 });
+// collection ใหญ่ จึงส่งเฉพาะตอนเปิดโปรไฟล์ ไม่ใส่ในรายชื่อผู้เล่น
 app.get('/api/player/:id', needUser, (req, res) => {
   const p = db[req.params.id];
-  p && !p.blocked ? res.json({ ...view(p, req.user), queuePos: queuePos(p) }) : res.status(404).json({ error: 'not found' });
+  p && !p.blocked ? res.json({ ...view(p, req.user), queuePos: queuePos(p), collection: p.collection || [] }) : res.status(404).json({ error: 'not found' });
 });
 app.get('/api/stats', needUser, (req, res) => {
   const all = Object.values(db).filter(p => !p.blocked);
