@@ -297,7 +297,8 @@ app.post('/api/admin/players/:id/block', needAdmin, (req, res) => {
   p.blocked = !!(req.body || {}).blocked; if (p.blocked) p.left = true;
   save(); res.json(view(p, null, true));
 });
-const EVENTS = { summer: 'Summer Event', misty: 'Misty Village' };
+const EVENTS = { summer: 'Summer Event', misty: 'Misty Village', misty_g: 'การันตี Misty', megumin_g: 'การันตี Megumin' };
+const GUARANTEE = ['misty_g', 'megumin_g']; // ถ้าติ๊กอันนี้ จะตั้งเวลาไม่ได้
 const STATUS = ['queue', 'working', 'cancelled']; // รอคิว / กำลังทำ / ยกเลิก
 const applyStatus = (f, status, now) => {
   const mins = f.minutes != null ? f.minutes : (f.endsAt && f.startedAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0);
@@ -318,7 +319,7 @@ app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   if (!events.length) return bad(res, 'ติ๊กเลือกอย่างน้อย 1 อย่าง');
   const status = STATUS.includes(body.status) ? body.status : 'working';
   const item = events.map(k => EVENTS[k]).join(' + ');
-  const mins = Math.floor(Number(body.minutes) || 0);
+  const mins = events.some(k => GUARANTEE.includes(k)) ? 0 : Math.floor(Number(body.minutes) || 0);
   if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
   const prev = p.farm || {};
   const f = { events, item, minutes: mins, status: prev.status || 'working', queuedAt: prev.queuedAt || Date.now() };
