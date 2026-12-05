@@ -7,10 +7,13 @@ const crypto = require('crypto');
 const API_KEY = process.env.API_KEY || 'change-me';
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const TIMEOUT = 60 * 1000;
-const DATA = path.join(__dirname, 'data.json');
-const USERS = path.join(__dirname, 'users.json');
-const NOTICES = path.join(__dirname, 'notices.json');
-const SUPPORT = path.join(__dirname, 'support.json');
+// ตั้ง DATA_DIR เป็นที่เมาท์ดิสก์ถาวร (เช่น /var/data บน Render) ข้อมูลจะไม่หายตอน deploy/restart
+const DIR = process.env.DATA_DIR || __dirname;
+try { fs.mkdirSync(DIR, { recursive: true }); } catch {}
+const DATA = path.join(DIR, 'data.json');
+const USERS = path.join(DIR, 'users.json');
+const NOTICES = path.join(DIR, 'notices.json');
+const SUPPORT = path.join(DIR, 'support.json');
 
 const load = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 const db = load(DATA), users = load(USERS);
@@ -54,7 +57,7 @@ const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '4mb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((req, res, next) => { const u = readToken(cookies(req).sid); req.user = u && users[u] ? users[u] : null; next(); });
 
@@ -161,18 +164,14 @@ const cleanMatch = m => {
 const cleanChars = a => !Array.isArray(a) ? null : a.slice(0, 12).filter(c => c && typeof c.name === 'string')
   .map(c => ({ name: c.name.slice(0, 40), level: Number.isFinite(Number(c.level)) ? Number(c.level) : null }));
 // ยูนิตที่ใส่อยู่ในทีม (สูงสุด 6 ช่อง) และยูนิตทั้งหมดในหน้า Collection
-const cDigits = v => String(v == null ? '' : v).replace(/\D/g, '').slice(0, 20);
-const unitExtra = u => ({ ...(cStr(u.trait, 40) ? { trait: cStr(u.trait, 40) } : {}), ...(cDigits(u.traitImage) ? { traitImage: cDigits(u.traitImage) } : {}) });
 const cleanUnits = a => !Array.isArray(a) ? null : a.slice(0, 6).filter(u => u && typeof u.name === 'string')
-  .map(u => ({ slot: Math.max(0, Math.min(6, Math.floor(Number(u.slot)) || 0)), name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null, ...unitExtra(u) }));
+  .map(u => ({ slot: Math.max(0, Math.min(6, Math.floor(Number(u.slot)) || 0)), name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null,
+    image: /^\d{5,20}$/.test(String(u.image)) ? String(u.image) : '' }));
 const cleanCollection = a => !Array.isArray(a) ? null : a.slice(0, 400).filter(u => u && typeof u.name === 'string')
-  .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null, ...unitExtra(u) }));
-const BAG_CATS = ['portal', 'charm', 'item'];
-const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 500)
+  .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
+const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
-  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value),
-    ...(BAG_CATS.includes(i.cat) ? { cat: i.cat } : {}),
-    ...(cDigits(i.image) ? { image: cDigits(i.image) } : {}) }));
+  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}) }));
 // % ความสำเร็จของการันตี อ่านจากเกม เช่น { misty_g: 40, megumin_g: 100 }
 const cleanProgress = o => {
   if (!o || typeof o !== 'object') return null;
@@ -278,23 +277,21 @@ app.get('/api/avatars', needUser, async (req, res) => {
   res.json(out);
 });
 
-// รูปไอเทม/ประตู: แปลง Asset ID ที่สคริปต์ส่งมาเป็น URL รูป (ผ่านเซิร์ฟเวอร์ กันปัญหา CORS และแคชไว้)
-const assetCache = {};
-app.get('/api/asset-thumbs', needUser, async (req, res) => {
-  const ids = [...new Set(String(req.query.ids || '').split(',').filter(s => /^\d{1,20}$/.test(s)))].slice(0, 100);
-  const need = ids.filter(id => !assetCache[id] || Date.now() - assetCache[id].t > (assetCache[id].url ? 6 * 3600e3 : 600e3));
+// รูปยูนิต: สคริปต์ส่งเลข asset id มา แล้วให้ Roblox แปลงเป็นลิงก์รูป (แคชไว้ ไม่ยิงซ้ำ)
+const unitImgCache = {};
+app.get('/api/unit-images', needUser, async (req, res) => {
+  const ids = [...new Set(String(req.query.ids || '').split(',').filter(x => /^\d{5,20}$/.test(x)))].slice(0, 30);
+  const need = ids.filter(id => !unitImgCache[id] || Date.now() - unitImgCache[id].t > (unitImgCache[id].url ? 6 * 3600e3 : 600e3));
   if (need.length) {
     try {
-      const r = await fetch('https://thumbnails.roblox.com/v1/assets?assetIds=' + need.join(',') + '&size=150x150&format=Png&isCircular=false');
+      const r = await fetch('https://thumbnails.roblox.com/v1/assets?assetIds=' + need.join(',') + '&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false');
       const j = await r.json();
-      for (const d of j.data || []) {
-        if (d.state === 'Completed' && d.imageUrl) assetCache[d.targetId] = { url: d.imageUrl, t: Date.now() };
-        else if (d.state !== 'Pending') assetCache[d.targetId] = { url: null, t: Date.now() };
-      }
+      const got = {};
+      for (const d of j.data || []) if (d.state === 'Completed' && d.imageUrl) got[d.targetId] = d.imageUrl;
+      for (const id of need) unitImgCache[id] = { url: got[id] || null, t: Date.now() };
     } catch {}
   }
-  const out = {};
-  for (const id of ids) if (assetCache[id] && assetCache[id].url) out[id] = assetCache[id].url;
+  const out = {}; for (const id of ids) if (unitImgCache[id] && unitImgCache[id].url) out[id] = unitImgCache[id].url;
   res.json(out);
 });
 
