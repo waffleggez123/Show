@@ -177,6 +177,12 @@ dd a{color:var(--violet);text-decoration:none}
 .jch b{font:700 .95rem 'Chakra Petch',sans-serif;color:var(--on)}
 .jch small{font-size:.72rem;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jnone{color:var(--sub);font-size:.85rem;margin:12px 0 0}
+.jteam>small{display:block;color:var(--sub);font-size:.78rem;margin-top:14px}
+.jteam .jchars{margin-top:8px}
+.jun{position:relative;width:76px;height:76px;border-radius:14px;background:var(--raise);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.jun img{width:100%;height:100%;object-fit:cover;display:block}
+.jun>span{font:700 1.4rem 'Chakra Petch',sans-serif;color:var(--sub)}
+.jun b{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 .72rem 'Chakra Petch',sans-serif;padding:2px 0;background:#000000b3;color:var(--on)}
 .jstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 24px 8px}
 .jstat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:16px;background:var(--raise);border:1px solid var(--line);transition:all .2s}
 .jstat:hover{border-color:var(--violet)}
@@ -196,7 +202,6 @@ dd a{color:var(--violet);text-decoration:none}
 .jpill.active{color:var(--on);border-color:var(--on);background:#35f09a14}
 .jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .jbag .ic{width:76px;height:76px;padding:2px}
-.jbag .bimg{width:56px;height:56px;object-fit:contain;border-radius:8px;flex:none}
 .jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jbag .jsub{grid-column:1/-1;color:var(--sub);font-size:.8rem;margin:6px 2px 0}
 .jbag .jsub:first-child{margin-top:0}
@@ -572,6 +577,16 @@ async function ensureAvatars(a){
     need.forEach(id => { if (!(id in avatars)) avatars[id] = null; });
   } catch {}
 }
+const unitImgs = {};
+async function ensureUnitImages(p){
+  const need = [...new Set((p.units || []).map(u => u.image).filter(id => id && !(id in unitImgs)))];
+  if (!need.length) return;
+  try {
+    Object.assign(unitImgs, await api('/api/unit-images?ids=' + need.join(',')));
+    need.forEach(id => { if (!(id in unitImgs)) unitImgs[id] = null; });
+  } catch {}
+}
+const unitTile = u => `<div class="jun" title="${esc(u.name)}">${u.image && unitImgs[u.image] ? `<img src="${esc(unitImgs[u.image])}" alt="" loading="lazy">` : `<span>${esc((u.name || '?').trim().slice(0, 2).toUpperCase())}</span>`}${u.level != null ? `<b>Lv.${esc(u.level)}</b>` : ''}</div>`;
 const avatar = (p, cls = '') => `<span class="av ${p.online ? 'on' : ''} ${cls}">${
   avatars[p.userId] ? `<img src="${esc(avatars[p.userId])}" alt="" loading="lazy">` : esc(((p.displayName || p.name)[0] || '?').toUpperCase())}</span>`;
 const badge = p => `<span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'ออนไลน์' : 'ออฟไลน์'}</span>`;
@@ -770,33 +785,20 @@ let jtab = 'hist', jbag = 'all';
 const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู'], ['unit', 'ยูนิต']];
 // รูปประตู: ชื่อมีคำใน keywords ก็ใช้รูปนั้น ประตูที่ไม่ตรงอะไรเลยใช้รูปม่วงเป็นค่าเริ่มต้น
 const PORTAL_ICONS = { portal_sky: ['sky'], portal_explosion: ['explosion'], portal_red: [] };
-const assetUrls = {}; // assetId -> URL รูป (null = ไม่มีรูป)
 const bagIcon = i => {
-  if (i.image && assetUrls[i.image]) return `<img class="bimg" src="${esc(assetUrls[i.image])}" alt="" loading="lazy">`;
   if (bagCat(i) !== 'portal') return '';
   const k = Object.keys(PORTAL_ICONS).find(k => PORTAL_ICONS[k].some(w => i.label.toLowerCase().includes(w))) || 'portal_purple';
   return icon(k);
 };
-// โหลดรูปที่ยังไม่มี แล้ววาดหน้าโปรไฟล์ใหม่ครั้งเดียวถ้าได้รูปเพิ่ม
-async function hydrateBagImages(p) {
-  const need = [...new Set((p.bag || []).map(i => i.image).filter(id => id && !(id in assetUrls)))];
-  if (!need.length) return;
-  let got = false;
-  for (let k = 0; k < need.length; k += 50) {
-    const part = need.slice(k, k + 50);
-    try { const r = await api('/api/asset-thumbs?ids=' + part.join(',')); Object.assign(assetUrls, r); got = got || Object.keys(r).length > 0; } catch {}
-    part.forEach(id => { if (!(id in assetUrls)) assetUrls[id] = null; });
-  }
-  if (got && openId && players[openId]) setSheet(players[openId]);
-}
-const bagCat = i => ({ portal: 'portal', charm: 'charm', item: 'other' })[i.cat] || (/portal|ประตู/i.test(i.label) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other'); // เชื่อ cat ที่สคริปต์ส่งมาก่อน ค่อยเดาจากชื่อ
+const bagCat = i => (i.cat === 'portal' || /portal|ประตู/i.test(i.label)) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other';
 function jobHead(p){
   const m = p.match, chars = p.characters || [];
   let top;
   if (!m) top = `<span class="jst"><i></i>ยังไม่มีข้อมูลแมตช์</span>`;
   else if (m.inMatch === false) top = `<span class="jst"><i></i>ไม่ได้อยู่ในแมตช์</span>`;
   else top = `<span class="jst on"><i></i>อยู่ในแมตช์</span><div class="jmode">${esc(m.mode || 'แมตช์')}</div>${m.map ? `<div class="jmap">${esc(m.map)}</div>` : ''}<div class="jmeta">${[m.difficulty, m.tier ? 'Tier ' + m.tier : '', m.wave != null ? 'เวฟ ' + m.wave : '', m.party ? 'ตี้ ' + m.party + ' คน' : ''].filter(Boolean).map(esc).join(' · ')}</div>`;
-  const cs = chars.length ? `<div class="jchars">${chars.map(c => `<div class="jch" title="${esc(c.name)}"><b>${c.level != null ? 'Lv.' + c.level : '—'}</b><small>${esc(c.name)}</small></div>`).join('')}</div>` : `<p class="jnone">ยังไม่มีข้อมูลตัวละครที่ใช้</p>`;
+  const team = (p.units || []).slice().sort((a, b) => (a.slot || 0) - (b.slot || 0));
+  const cs = team.length ? `<div class="jteam"><small>ทีมที่ใส่อยู่</small><div class="jchars">${team.map(unitTile).join('')}</div></div>` : chars.length ? `<div class="jchars">${chars.map(c => `<div class="jch" title="${esc(c.name)}"><b>${c.level != null ? 'Lv.' + c.level : '—'}</b><small>${esc(c.name)}</small></div>`).join('')}</div>` : `<p class="jnone">ยังไม่มีข้อมูลทีมที่ใส่อยู่</p>`;
   return `<div class="jhead">${top}${cs}</div>`;
 }
 function jobList(p){
@@ -806,11 +808,9 @@ function jobList(p){
     const a = all.filter(i => bagCat(i) === (jbag === 'all' ? 'other' : jbag));
     const pills = `<div class="jpills">${BAGCATS.map(([k, n]) => `<button class="jpill${jbag === k ? ' active' : ''}" data-b="${k}">${n}<b>${cnt(k)}</b></button>`).join('')}</div>`;
     if (jbag === 'unit') {
-      const team = p.units || [], col = p.collection || [];
-      const ur = (u, tag) => `<div class="it"><span class="il"><span>${tag || ''}${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
-      return pills + (team.length || col.length
-        ? `<div class="jbag">${team.length ? `<div class="jsub">ทีมที่ใส่อยู่ · ${team.length}</div>` + team.map(u => ur(u, u.slot ? '#' + u.slot + ' ' : '')).join('') : ''}${col.length ? `<div class="jsub">ยูนิตทั้งหมด · ${col.length}</div>` + col.map(u => ur(u)).join('') : ''}</div>`
-        : `<div class="empty">ยังไม่มีข้อมูลยูนิต</div>`);
+      const list = (p.collection || []).length ? p.collection : (p.units || []);
+      const ur = u => `<div class="it"><span class="il"><span>${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
+      return pills + (list.length ? `<div class="jbag"><div class="jsub">ยูนิตทั้งหมด · ${list.length}</div>${list.map(ur).join('')}</div>` : `<div class="empty">ยังไม่มีข้อมูลยูนิต</div>`);
     }
     return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
   }
@@ -894,12 +894,12 @@ function tickFarm(){
   $('#fbar').style.width = Math.min(100, Math.max(0, (now - f.startedAt) / (f.endsAt - f.startedAt) * 100)) + '%';
 }
 setInterval(tickFarm, 1000);
-function setSheet(p){ $('#panel').innerHTML = sheet(p); tickJob(); hydrateBagImages(p); }
+function setSheet(p){ $('#panel').innerHTML = sheet(p); tickJob(); }
 async function openProfile(id){
   if (openId !== id) { jtab = 'hist'; jbag = 'all'; }
   openId = id;
   const pn = $('#panel'); pn.dataset.anim = '1'; clearTimeout(pn._t); pn._t = setTimeout(() => { delete pn.dataset.anim; }, 1100);
-  const show = async p => { await ensureAvatars([p]); if (openId === id) setSheet(p); };
+  const show = async p => { await Promise.all([ensureAvatars([p]), ensureUnitImages(p)]); if (openId === id) setSheet(p); };
   if (players[id]) await show(players[id]);
   else $('#panel').innerHTML = '<div class="empty">กำลังโหลด...</div>';
   $('#ov').classList.add('open');
@@ -934,7 +934,7 @@ setInterval(() => {
   tab === 'home' ? loadHome() : tab === 'search' ? loadSearch() : loadJobs();
 }, 10000);
 setInterval(() => {
-  if (openId) api('/api/player/' + openId).then(p => { players[openId] = p; if ($('#ov').classList.contains('open')) setSheet(p); }).catch(() => {});
+  if (openId) api('/api/player/' + openId).then(async p => { players[openId] = p; await ensureUnitImages(p); if ($('#ov').classList.contains('open')) setSheet(p); }).catch(() => {});
 }, 5000);
 </script>
 </body>
