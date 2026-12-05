@@ -143,11 +143,46 @@ dd a{color:var(--violet);text-decoration:none}
 .jobbtn:hover{background:#35f09a24;border-color:var(--on);box-shadow:0 6px 24px #35f09a26;transform:translateY(-2px)}
 .jobbtn:focus-visible{outline:2px solid var(--on);outline-offset:2px}
 .jobbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.jpanel{max-height:85vh}
-.jpanel h3{font:700 1.2rem 'Chakra Petch',sans-serif;margin:0 40px 14px 0;word-break:break-word}
-.jpanel .farm{margin-bottom:12px}
-.jpct{float:right;font:700 1.05rem 'Chakra Petch',sans-serif;color:var(--on)}
+.jpanel{width:min(1120px,100%);max-height:90vh;padding:0;overflow:hidden}
+.jwrap{display:grid;grid-template-columns:340px minmax(0,1fr);height:min(780px,90vh)}
+.jleft{padding:24px 22px;overflow:auto;border-right:1px solid var(--line);background:linear-gradient(180deg,#8f6bff14,transparent 40%)}
+.jleft .hero{margin-bottom:16px}
+.jleft .farm{margin-bottom:14px}
+.jleft dl{margin-bottom:14px}
+.jright{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.jhead{padding:24px 64px 18px 24px;background:linear-gradient(120deg,#8f6bff30,#35f09a12 70%,transparent);border-bottom:1px solid var(--line)}
+.jst{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--sub)}
+.jst i{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.jst.on{color:var(--on)}.jst.on i{background:var(--on);box-shadow:0 0 10px var(--on)}
+.jmode{font:700 1.7rem 'Chakra Petch',sans-serif;color:#d48bff;margin:4px 0 0}
+.jmap{color:var(--text);font-size:1rem}
+.jmeta{color:var(--sub);font-size:.85rem;margin-top:2px}
+.jchars{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.jch{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:8px 4px;border-radius:14px;background:var(--raise);border:1px solid var(--line);text-align:center}
+.jch b{font:700 .95rem 'Chakra Petch',sans-serif;color:var(--on)}
+.jch small{font-size:.72rem;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jnone{color:var(--sub);font-size:.85rem;margin:12px 0 0}
+.jstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 24px 8px}
+.jstat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:16px;background:var(--raise);border:1px solid var(--line);transition:all .2s}
+.jstat:hover{border-color:var(--violet)}
+.jstat:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.jstat.active{border-color:var(--on);background:#35f09a14;box-shadow:0 0 24px #35f09a1c}
+.jstat b{font:700 1.6rem 'Chakra Petch',sans-serif;line-height:1.1}
+.jstat span{color:var(--sub);font-size:.9rem}
+.jlist{flex:1;overflow:auto;padding:8px 24px 24px;display:grid;gap:10px;align-content:start}
+.jlist .hi{padding:12px 16px 12px 12px}
+.jlist .hi .ic{width:52px;height:52px}
+.jlist .hm b{font-size:1.05rem}
+.jbag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.jbag .it{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .jsum{color:var(--sub);font-size:.8rem;margin:0 0 6px}
+@media (max-width:760px){
+  .jpanel{max-height:94vh;overflow:auto}
+  .jwrap{display:block;height:auto}
+  .jleft{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .jright{overflow:visible}.jlist{overflow:visible}
+  .jhead{padding:20px 56px 16px 20px}.jstats{padding:14px 16px 6px;gap:8px}.jstat{padding:10px 12px}.jlist{padding:8px 16px 24px}
+}
 .hpanel{max-height:80vh}
 .hpanel h3{font:700 1.2rem 'Chakra Petch',sans-serif;margin:0 40px 14px 0;word-break:break-word}
 .hl{display:grid;gap:8px}
@@ -393,7 +428,7 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
   <p>ติดต่อทีมงานได้ที่ช่องทางด้านล่าง</p>
   <div id="slist"></div>
 </div></div>
-<div class="ov" id="jov" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน"><div class="panel jpanel"><button class="jx" aria-label="ปิด">×</button><h3 id="jT">รายละเอียดงาน</h3><div id="jBody"></div></div></div>
+<div class="ov" id="jov" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน"><div class="panel jpanel"><button class="jx" aria-label="ปิด">×</button><div id="jBody"></div></div></div>
 <div class="ov" id="hov" role="dialog" aria-modal="true" aria-label="ประวัติการเล่น"><div class="panel hpanel"><button class="hx" aria-label="ปิด">×</button><h3 id="hT">ประวัติการเล่น</h3><div class="hl" id="hList"></div></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
 
@@ -701,6 +736,22 @@ function renderHist(p){
 }
 const fmtDur = m => { m = Math.round(m || 0); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), x = m % 60; return [d && d + ' วัน', h && h + ' ชม.', x && x + ' นาที'].filter(Boolean).join(' ') || 'ไม่กำหนดเวลา'; };
 const farmTotalMin = f => f.minutes != null ? f.minutes : (f.endsAt && f.startedAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0);
+let jtab = 'hist';
+function jobHead(p){
+  const m = p.match, chars = p.characters || [];
+  let top;
+  if (!m) top = `<span class="jst"><i></i>ยังไม่มีข้อมูลแมตช์</span>`;
+  else if (m.inMatch === false) top = `<span class="jst"><i></i>ไม่ได้อยู่ในแมตช์</span>`;
+  else top = `<span class="jst on"><i></i>อยู่ในแมตช์</span><div class="jmode">${esc(m.mode || 'แมตช์')}</div>${m.map ? `<div class="jmap">${esc(m.map)}</div>` : ''}<div class="jmeta">${[m.difficulty, m.tier ? 'Tier ' + m.tier : '', m.wave != null ? 'เวฟ ' + m.wave : '', m.party ? 'ตี้ ' + m.party + ' คน' : ''].filter(Boolean).map(esc).join(' · ')}</div>`;
+  const cs = chars.length ? `<div class="jchars">${chars.map(c => `<div class="jch" title="${esc(c.name)}"><b>${c.level != null ? 'Lv.' + c.level : '—'}</b><small>${esc(c.name)}</small></div>`).join('')}</div>` : `<p class="jnone">ยังไม่มีข้อมูลตัวละครที่ใช้</p>`;
+  return `<div class="jhead">${top}${cs}</div>`;
+}
+function jobList(p){
+  if (jtab === 'items') { const a = p.items || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
+  if (jtab === 'bag') { const a = p.bag || []; return a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il"><span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : '<div class="empty">ยังไม่มีข้อมูลกระเป๋า</div>'; }
+  const h = p.history || [];
+  return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
+}
 function renderJob(p){
   const f = p && p.farm; if (!f) return;
   const st = f.status || 'working', [label, c] = FS[st] || FS.working;
@@ -708,24 +759,37 @@ function renderJob(p){
   const total = farmTotalMin(f);
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
   let live = '';
-  if (st === 'working' && f.endsAt && f.startedAt) live = `<div class="farm ${st}"><span class="jpct" id="jpct"></span><small>ความคืบหน้า</small><div class="fbar"><i id="jbar"></i></div><div class="ft" id="jrem"></div></div>`;
-  // ไอเทมที่ได้จากรอบที่เล่นระหว่างงานนี้ (นับจากเวลาเริ่มงาน)
+  if (st === 'working' && f.endsAt && f.startedAt) live = `<span class="jpct" id="jpct"></span><small>ความคืบหน้า</small><div class="fbar"><i id="jbar"></i></div><div class="ft" id="jrem"></div>`;
   let got = '';
   if (st === 'working' && f.startedAt) {
     const rounds = (p.history || []).filter(x => x.time >= f.startedAt), sum = {};
     rounds.forEach(x => { const k = x.label || 'summer pearls'; sum[k] = (sum[k] || 0) + (Number(x.gain) || 0); });
     const ks = Object.keys(sum);
-    got = ks.length ? `<div class="items"><small>ได้ระหว่างงานนี้ · ${rounds.length} รอบ</small>${ks.map(k => `<div class="it"><span class="il">${evOf(k) ? icon(evOf(k)) : ''}<span>${esc(k)}</span></span><b>+${fmtNum(sum[k])}</b></div>`).join('')}</div>` : '<p class="jsum">ยังไม่มีรอบที่เล่นหลังเริ่มงานนี้</p>';
+    got = ks.length ? `<div class="items"><small>ได้ระหว่างงานนี้ · ${rounds.length} รอบ</small>${ks.map(k => `<div class="it"><span class="il">${evOf(k) ? icon(evOf(k)) : ''}<span>${esc(k)}</span></span><b>+${fmtNum(sum[k])}</b></div>`).join('')}</div>` : '';
   }
-  $('#jT').textContent = 'รายละเอียดงาน · ' + p.displayName;
-  $('#jBody').innerHTML = `<div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}</div>${live}${got}
-  <dl>
-    ${row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา')}
-    ${row('เข้าคิวเมื่อ', f.queuedAt ? fmtDT(f.queuedAt) : '')}
-    ${row('เริ่มงานเมื่อ', f.startedAt ? fmtDT(f.startedAt) : '')}
-    ${row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '')}
-    ${row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '')}
-  </dl>`;
+  const tabs = [['hist', 'ประวัติการเล่น', (p.history || []).length], ['items', 'ไอเทมที่ได้รับ', (p.items || []).length], ['bag', 'กระเป๋า', (p.bag || []).length]];
+  const keepScroll = $('#jBody .jlist') ? $('#jBody .jlist').scrollTop : 0;
+  $('#jBody').innerHTML = `<div class="jwrap">
+    <div class="jleft">
+      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p>${badge(p)}</div></div>
+      <div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}${live}</div>
+      ${got}
+      <dl>
+        ${row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา')}
+        ${row('เริ่มงานเมื่อ', f.startedAt ? fmtDT(f.startedAt) : '')}
+        ${row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '')}
+        ${row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '')}
+        ${row('เวลาเล่นรวม', fmtPlay(p.playMs))}
+        ${row(p.online ? 'สถานะ' : 'เห็นล่าสุด', p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen))}
+      </dl>
+    </div>
+    <div class="jright">
+      ${jobHead(p)}
+      <div class="jstats">${tabs.map(([k, n, v]) => `<button class="jstat${jtab === k ? ' active' : ''}" data-t="${k}"><b>${v}</b><span>${n}</span></button>`).join('')}</div>
+      <div class="jlist">${jobList(p)}</div>
+    </div>
+  </div>`;
+  if (keepScroll) $('#jBody .jlist').scrollTop = keepScroll;
   tickJob();
 }
 function tickJob(){
@@ -793,7 +857,8 @@ function closeProfile(){
 document.addEventListener('click', e => {
   const r = e.target.closest('.row');
   if (r) return openProfile(+r.dataset.id);
-  if (e.target.closest('#jobBtn')) { renderJob(players[openId]); return $('#jov').classList.add('open'); }
+  if (e.target.closest('#jobBtn')) { jtab = 'hist'; renderJob(players[openId]); return $('#jov').classList.add('open'); }
+  const jt = e.target.closest('.jstat'); if (jt) { jtab = jt.dataset.t; return renderJob(players[openId]); }
   if (e.target.closest('.jx') || e.target.id === 'jov') return $('#jov').classList.remove('open');
   if (e.target.closest('#histBtn')) { renderHist(players[openId]); return $('#hov').classList.add('open'); }
   if (e.target.closest('.hx') || e.target.id === 'hov') return $('#hov').classList.remove('open');
