@@ -428,9 +428,8 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
   <p>ติดต่อทีมงานได้ที่ช่องทางด้านล่าง</p>
   <div id="slist"></div>
 </div></div>
-<div class="ov" id="jov" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน"><div class="panel jpanel"><button class="jx" aria-label="ปิด">×</button><div id="jBody"></div></div></div>
 <div class="ov" id="hov" role="dialog" aria-modal="true" aria-label="ประวัติการเล่น"><div class="panel hpanel"><button class="hx" aria-label="ปิด">×</button><h3 id="hT">ประวัติการเล่น</h3><div class="hl" id="hList"></div></div></div>
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel" id="panel"></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="โปรไฟล์ผู้เล่น"><div class="panel jpanel" id="panel"></div></div>
 
 <script>
 /* ===== FX: อนุภาคพื้นหลัง เคอร์เซอร์เรืองแสง ริปเปิล สปอตไลต์ ตัวชี้แท็บ ===== */
@@ -752,36 +751,41 @@ function jobList(p){
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
 }
-function renderJob(p){
-  const f = p && p.farm; if (!f) return;
-  const st = f.status || 'working', [label, c] = FS[st] || FS.working;
+const jobLabel = (f, st) => st === 'working' ? (f.endsAt ? 'ระยะเวลาที่เหลือ' : 'ความสำเร็จ') : FS[st][0];
+function sheet(p){
+  const f = p.farm, place = Number(p.placeId);
+  const st = f ? (f.status || 'working') : '', c = f ? (FS[st] || FS.working)[1] : '';
   const qp = st === 'queue' && p.queuePos ? ' · คิวที่ ' + p.queuePos : '';
-  const total = farmTotalMin(f);
+  const total = f ? farmTotalMin(f) : 0;
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
   let live = '';
-  if (st === 'working' && f.endsAt && f.startedAt) live = `<span class="jpct" id="jpct"></span><small>ความคืบหน้า</small><div class="fbar"><i id="jbar"></i></div><div class="ft" id="jrem"></div>`;
+  if (f && st === 'working' && f.endsAt && f.startedAt) live = `<span class="jpct" id="jpct"></span><div class="fbar"><i id="jbar"></i></div><div class="ft" id="jrem"></div>`;
   let got = '';
-  if (st === 'working' && f.startedAt) {
+  if (f && st === 'working' && f.startedAt) {
     const rounds = (p.history || []).filter(x => x.time >= f.startedAt), sum = {};
     rounds.forEach(x => { const k = x.label || 'summer pearls'; sum[k] = (sum[k] || 0) + (Number(x.gain) || 0); });
     const ks = Object.keys(sum);
     got = ks.length ? `<div class="items"><small>ได้ระหว่างงานนี้ · ${rounds.length} รอบ</small>${ks.map(k => `<div class="it"><span class="il">${evOf(k) ? icon(evOf(k)) : ''}<span>${esc(k)}</span></span><b>+${fmtNum(sum[k])}</b></div>`).join('')}</div>` : '';
   }
   const tabs = [['hist', 'ประวัติการเล่น', (p.history || []).length], ['items', 'ไอเทมที่ได้รับ', (p.items || []).length], ['bag', 'กระเป๋า', (p.bag || []).length]];
-  const keepScroll = $('#jBody .jlist') ? $('#jBody .jlist').scrollTop : 0;
-  $('#jBody').innerHTML = `<div class="jwrap">
+  const old = $('#panel .jlist'), keepScroll = old ? old.scrollTop : 0;
+  setTimeout(() => { const l = $('#panel .jlist'); if (l && keepScroll) l.scrollTop = keepScroll; }, 0);
+  return `<button class="x" aria-label="ปิด">×</button><div class="jwrap">
     <div class="jleft">
       <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span></div></div>
-      <div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}${live}</div>
+      ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
+      ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${live}</div>` : ''}
       ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
       ${got}
       <dl>
-        ${row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา')}
-        ${row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '')}
-        ${row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '')}
+        ${f ? row('ระยะเวลาทั้งหมด', total ? fmtDur(total) : 'ไม่กำหนดเวลา') : ''}
+        ${f ? row('คาดว่าจะเสร็จ', f.endsAt ? fmtDT(f.endsAt) : '') : ''}
+        ${f ? row('ยกเลิกเมื่อ', f.cancelledAt ? fmtDT(f.cancelledAt) : '') : ''}
         ${row('เวลาเล่นรวม', fmtPlay(p.playMs))}
         ${p.online ? '' : row('เห็นล่าสุด', ago(p.lastSeen))}
+        ${p.online && place ? row('เกมที่เล่น', `<a href="https://www.roblox.com/games/${place}" target="_blank" rel="noopener">เปิดเกม</a>`) : ''}
       </dl>
+      <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a></div>
     </div>
     <div class="jright">
       ${jobHead(p)}
@@ -789,8 +793,6 @@ function renderJob(p){
       <div class="jlist">${jobList(p)}</div>
     </div>
   </div>`;
-  if (keepScroll) $('#jBody .jlist').scrollTop = keepScroll;
-  tickJob();
 }
 function tickJob(){
   const p = players[openId], f = p && p.farm, el = $('#jrem');
@@ -806,23 +808,6 @@ function farmCard(p){
   const qp = st === 'queue' && p.queuePos ? ' · คิวที่ ' + p.queuePos : '';
   return `<div class="farm ${st}"><span class="fst ${c}">${label}${qp}</span>${farmChips(f)}${st === 'working' && f.endsAt ? '<div class="fbar"><i id="fbar"></i></div><div class="ft" id="ft"></div>' : ''}</div>`;
 }
-function sheet(p){
-  const place = Number(p.placeId);
-  const histHtml = (p.history || []).length ? `<button class="histbtn" id="histBtn"><span>ประวัติการเล่น</span><b>${p.history.length} รอบ</b><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : '';
-
-  return `<button class="x" aria-label="ปิด">×</button>
-  <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p>${badge(p)}</div></div>
-  ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
-  ${p.farm ? farmCard(p) + '<button class="jobbtn" id="jobBtn"><span>รายละเอียดงาน</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button>' : ''}
-  ${(p.items || []).length ? `<div class="items"><small>ไอเทมสะสม</small>${p.items.map(i => `<div class="it"><span class="il">${evOf(i.label) ? icon(evOf(i.label)) : ''}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : ''}
-  ${histHtml}
-  <dl>
-    <div><dt>${p.online ? 'สถานะ' : 'เห็นล่าสุด'}</dt><dd>${p.online ? 'กำลังเล่นอยู่' : ago(p.lastSeen)}</dd></div>
-    <div><dt>เวลาเล่นรวม</dt><dd>${fmtPlay(p.playMs)}</dd></div>
-    ${p.online && place ? `<div><dt>เกมที่เล่น</dt><dd><a href="https://www.roblox.com/games/${place}" target="_blank" rel="noopener">เปิดเกม</a></dd></div>` : ''}
-  </dl>
-  <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a></div>`;
-}
 function fmtLeft(ms){
   const s = Math.max(0, Math.floor(ms / 1000));
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
@@ -837,8 +822,9 @@ function tickFarm(){
   $('#fbar').style.width = Math.min(100, Math.max(0, (now - f.startedAt) / (f.endsAt - f.startedAt) * 100)) + '%';
 }
 setInterval(tickFarm, 1000);
-function setSheet(p){ $('#panel').innerHTML = sheet(p); tickFarm(); if ($('#hov').classList.contains('open')) renderHist(p); if ($('#jov').classList.contains('open')) { p.farm ? renderJob(p) : $('#jov').classList.remove('open'); } }
+function setSheet(p){ $('#panel').innerHTML = sheet(p); tickJob(); }
 async function openProfile(id){
+  if (openId !== id) jtab = 'hist';
   openId = id;
   const pn = $('#panel'); pn.dataset.anim = '1'; clearTimeout(pn._t); pn._t = setTimeout(() => { delete pn.dataset.anim; }, 1100);
   const show = async p => { await ensureAvatars([p]); if (openId === id) setSheet(p); };
@@ -850,21 +836,19 @@ async function openProfile(id){
   catch { if (!players[id]) $('#panel').innerHTML = '<button class="x" aria-label="ปิด">×</button><div class="empty">ไม่พบผู้เล่นคนนี้</div>'; }
 }
 function closeProfile(){
-  $('#hov').classList.remove('open'); $('#jov').classList.remove('open');
+  $('#hov').classList.remove('open');
   openId = null; $('#ov').classList.remove('open');
   history.replaceState(null, '', location.pathname + location.search);
 }
 document.addEventListener('click', e => {
   const r = e.target.closest('.row');
   if (r) return openProfile(+r.dataset.id);
-  if (e.target.closest('#jobBtn')) { jtab = 'hist'; renderJob(players[openId]); return $('#jov').classList.add('open'); }
-  const jt = e.target.closest('.jstat'); if (jt) { jtab = jt.dataset.t; return renderJob(players[openId]); }
-  if (e.target.closest('.jx') || e.target.id === 'jov') return $('#jov').classList.remove('open');
+  const jt = e.target.closest('.jstat'); if (jt) { jtab = jt.dataset.t; return setSheet(players[openId]); }
   if (e.target.closest('#histBtn')) { renderHist(players[openId]); return $('#hov').classList.add('open'); }
   if (e.target.closest('.hx') || e.target.id === 'hov') return $('#hov').classList.remove('open');
   if (e.target.closest('.x') || e.target.id === 'ov') return closeProfile();
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeNotices()) return; if ($('#jov').classList.contains('open')) $('#jov').classList.remove('open'); else if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeNotices()) return; if ($('#hov').classList.contains('open')) $('#hov').classList.remove('open'); else closeProfile(); });
 
 api('/api/me').then(u => {
   initNotices(u.username);
