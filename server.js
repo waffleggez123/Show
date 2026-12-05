@@ -322,7 +322,9 @@ app.post('/api/admin/players/:id/farm', needAdmin, (req, res) => {
   const mins = events.some(k => GUARANTEE.includes(k)) ? 0 : Math.floor(Number(body.minutes) || 0);
   if (mins < 0 || mins > 43200) return bad(res, 'ระยะเวลาต้องไม่เกิน 30 วัน');
   const prev = p.farm || {};
-  const f = { events, item, minutes: mins, status: prev.status || 'working', queuedAt: prev.queuedAt || Date.now() };
+  const progress = {};
+  for (const k of events) if (GUARANTEE.includes(k)) progress[k] = Math.max(0, Math.min(100, Math.round(Number((body.progress || {})[k]) || 0)));
+  const f = { events, item, minutes: mins, progress, status: prev.status || 'working', queuedAt: prev.queuedAt || Date.now() };
   // ถ้าสถานะเดิมเป็นกำลังทำและไม่ได้เปลี่ยน ให้เริ่มนับเวลาใหม่ตามที่ตั้ง (เหมือนเดิม)
   p.farm = applyStatus(f, status, Date.now());
   save(); res.json(view(p, null, true));
