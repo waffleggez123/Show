@@ -383,6 +383,16 @@ header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
 .sl .go{flex:none;width:18px;height:18px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.logo{font-size:1.05rem;gap:8px}.bell,.me{margin-left:0}.spbtn{width:36px;padding:0;border-radius:50%}.spbtn span{display:none}}
 @media (max-width:380px){.logo{font-size:.95rem;gap:6px}.me button{padding:4px 9px}}
+/* ===== แถบเมนูด้านบนสไตล์ ZENX SHOP: แถบดำเต็มความกว้าง แยกจากเนื้อหาด้วยเส้นขอบ แบ่งกลุ่มเมนู/ปุ่มให้ไม่ติดกัน ===== */
+header{position:sticky;top:0;z-index:30;max-width:none;margin:0;gap:10px;min-height:66px;padding:0 max(18px,calc((100% - 1040px)/2));background:#07060fe8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 12px 40px #0009}
+.tabs{gap:6px;margin-right:8px;padding-right:18px;border-right:1px solid var(--line)}
+.tabs button{padding:8px 14px}
+.bell{margin-left:6px}
+.me{gap:8px}
+.spbtn{margin-left:4px}
+main{padding-top:48px}
+@media (max-width:900px){.tabs{gap:2px;margin-right:4px;padding-right:12px}.tabs button{padding:8px 9px}}
+@media (max-width:640px){header{min-height:58px;gap:8px;padding:0 14px}main{padding-top:28px}}
 </style>
 </head>
 <body>
