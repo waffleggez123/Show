@@ -393,6 +393,32 @@ header{position:sticky;top:0;z-index:30;max-width:none;margin:0;gap:10px;min-hei
 main{padding-top:48px}
 @media (max-width:900px){.tabs{gap:2px;margin-right:4px;padding-right:12px}.tabs button{padding:8px 9px}}
 @media (max-width:640px){header{min-height:58px;gap:8px;padding:0 14px}main{padding-top:28px}}
+
+/* ===== หน้าแรก: ข้อความซ้าย / แท่นเติมเงินสูงสุดขวา ===== */
+.hh2{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:10px 0 20px}
+.hh2 .hl h1{font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.18;margin:0 0 14px}
+.hh2 .hl p{margin:0 0 22px;color:var(--sub);font-size:1.02rem}
+.hr{display:flex;flex-direction:column;align-items:center}
+.pt{font:700 1rem 'Chakra Petch','Prompt',sans-serif;color:#ffd76a;margin-bottom:6px;letter-spacing:.02em}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;width:100%;max-width:460px}
+.pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pc .fig{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
+.pc .fig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0008)}
+.pc .fig .ph{width:60%;aspect-ratio:1;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--sub);font-size:1.6rem}
+.pc .nm{font:600 .85rem 'Prompt',sans-serif;margin:4px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .am{font:700 1rem 'Chakra Petch',sans-serif;color:#fff}
+.step{width:100%;margin-top:6px;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border:1px solid var(--line);box-shadow:0 0 24px -8px var(--c)}
+.step b{font:800 1.6rem 'Chakra Petch',sans-serif;color:var(--c)}
+.step small{color:var(--sub);font-size:.68rem}
+.pc.r1{--c:#ffd76a}.pc.r2{--c:#cfd6ea}.pc.r3{--c:#e08a3c}
+.pc.r1 .step{height:92px;background:linear-gradient(180deg,#ffd76a33,#ffd76a08)}
+.pc.r2 .step{height:68px;background:linear-gradient(180deg,#cfd6ea2e,#cfd6ea08)}
+.pc.r3 .step{height:50px;background:linear-gradient(180deg,#e08a3c2e,#e08a3c08)}
+.pc .crown{font-size:1.2rem;line-height:1}
+.tpedit{flex:none;margin-top:14px;padding:6px 14px;font-size:.8rem}
+.trow{display:grid;grid-template-columns:28px 1fr 100px;gap:8px;margin-bottom:8px;align-items:center}
+.trow input{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;min-width:0}
+@media (max-width:760px){.hh2{grid-template-columns:1fr;gap:18px}.hh2 .hl{text-align:left}}
 </style>
 </head>
 <body>
@@ -414,15 +440,25 @@ main{padding-top:48px}
 </header>
 <main>
   <section id="home" class="pane">
-    <div class="hh">
-      <h1>เวลาเป็นของคุณ<br>ส่วนงานฟาร์มเป็นของเรา</h1>
-      <p>ดูคิว งานที่กำลังทำ และคนที่ออนไลน์ได้ในที่เดียว</p>
-      <div class="acts hha"><button class="btn" data-go="working">ดูสถานะการฟาร์ม</button><button class="btn ghost" data-go="search">ค้นหารายชื่อ</button></div>
+    <div class="hh2">
+      <div class="hl">
+        <h1>เวลาเป็นของคุณ<br>ส่วนงานฟาร์มเป็นของเรา</h1>
+        <p>ดูคิว งานที่กำลังทำ และคนที่ออนไลน์ได้ในที่เดียว</p>
+        <div class="acts hha"><button class="btn" data-go="working">ดูสถานะการฟาร์ม</button><button class="btn ghost" data-go="search">ค้นหารายชื่อ</button></div>
+      </div>
+      <div class="hr">
+        <div class="pt">👑 ลูกค้าเติมเงินสูงสุด</div>
+        <div class="podium" id="podium"></div>
+        <button class="btn ghost tpedit" id="tpEdit" hidden>แก้ไขอันดับ</button>
+      </div>
     </div>
-    <div class="live"><i></i>อัปเดตสด ทุก 10 วินาที</div>
-    <h2 class="onl"><span class="num" id="sOn">0</span> คนออนไลน์ตอนนี้</h2>
-    <p class="sub">จากทั้งหมด <span id="sAll">0</span> คนในระบบ</p>
-    <div id="homeList"></div>
+    <div class="ov" id="tov" role="dialog" aria-modal="true"><div class="panel" style="max-width:420px">
+      <h3>แก้ไขอันดับเติมเงิน</h3>
+      <p class="sub" style="margin-bottom:14px">ใส่ชื่อ Roblox (ภาษาอังกฤษ) และยอดเติม ระบบจะเรียงอันดับให้เอง</p>
+      <div id="tform"></div>
+      <div class="acts" style="margin-top:14px"><button class="btn ghost" id="tCancel">ยกเลิก</button><button class="btn" id="tSave">บันทึก</button></div>
+      <p class="sub" id="tmsg" style="margin:10px 0 0"></p>
+    </div></div>
   </section>
   <section id="search" class="pane" hidden>
     <h1>ค้นหารายชื่อ</h1>
@@ -625,13 +661,32 @@ async function render(key, el, a, msg, k){
   }).join('') : `<div class="empty">${msg}</div>`;
 }
 
+let isAdmin = false;
 async function loadHome(){
   try {
-    const [s, p] = await Promise.all([api('/api/stats'), api('/api/players')]);
-    countTo($('#sOn'), s.online); $('#sAll').textContent = s.total;
-    render('home', $('#homeList'), p.filter(x => x.online), 'ยังไม่มีใครออนไลน์<br>ลองรันสคริปต์ในเกมดูครับ');
-  } catch { $('#homeList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'; }
+    const t = await api('/api/topups');
+    const by = r => t.find(x => x.rank === r);
+    const card = (r, crown) => {
+      const x = by(r);
+      if (!x) return `<div class="pc r${r}"><div class="fig"><div class="ph">?</div></div><div class="nm">ยังไม่มีอันดับ</div><div class="am">-</div><div class="step"><b>${r}</b></div></div>`;
+      return `<div class="pc r${r}"><span class="crown">${crown}</span><div class="fig">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : `<div class="ph">?</div>`}</div><div class="nm">${esc(x.name)}</div><div class="am">฿${fmtNum(x.amount)}</div><div class="step"><b>${r}</b><small>เติมสูงสุดอันดับ ${r}</small></div></div>`;
+    };
+    $('#podium').innerHTML = card(2, '🥈') + card(1, '👑') + card(3, '🥉');
+  } catch { $('#podium').innerHTML = '<div class="empty" style="grid-column:1/-1">โหลดอันดับไม่ได้</div>'; }
 }
+async function openTopupEdit(){
+  const cur = await fetch('/api/admin/topups').then(r => r.json()).catch(() => []);
+  $('#tform').innerHTML = [0, 1, 2].map(i => `<div class="trow"><b>${i + 1}</b><input data-n placeholder="ชื่อ Roblox" value="${esc((cur[i] || {}).name || '')}"><input data-a type="number" min="0" placeholder="ยอด ฿" value="${(cur[i] || {}).amount ?? ''}"></div>`).join('');
+  $('#tmsg').textContent = ''; $('#tov').classList.add('open');
+}
+$('#tpEdit').onclick = openTopupEdit;
+$('#tCancel').onclick = () => $('#tov').classList.remove('open');
+$('#tSave').onclick = async () => {
+  const list = [...document.querySelectorAll('#tform .trow')].map(r => ({ name: r.querySelector('[data-n]').value, amount: r.querySelector('[data-a]').value }));
+  const r = await fetch('/api/admin/topups', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ list }) });
+  if (!r.ok) { $('#tmsg').textContent = (await r.json().catch(() => ({}))).error || 'บันทึกไม่สำเร็จ'; return; }
+  $('#tov').classList.remove('open'); loadHome();
+};
 async function loadSearch(){
   try {
     let p = await api('/api/players?q=' + encodeURIComponent($('#q').value.trim()));
@@ -935,6 +990,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (
 
 api('/api/me').then(u => {
   initNotices(u.username);
+  if (u.role === 'admin') $('#tpEdit').hidden = false;
   $('#me').innerHTML = (u.role === 'admin' ? '<a href="/admin.html">แอดมิน</a>' : '') + '<button id="out">ออกจากระบบ</button>';
   $('#out').onclick = () => fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login.html');
 }).catch(() => {});
