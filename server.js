@@ -26,6 +26,10 @@ const saveNotices = () => saveFile(NOTICES, notices);
 // ลิงก์ช่วยเหลือ: Facebook หลัก / Facebook สำรอง / Discord
 const support = Object.assign({ fbMain: '', fbBackup: '', discord: '' }, load(SUPPORT));
 const saveSupport = () => saveFile(SUPPORT, support);
+// อันดับลูกค้าเติมเงินสูงสุด (แสดงบนแท่นหน้าแรก): [{ name: ชื่อ Roblox, amount: ยอดเติม }] สูงสุด 3 อันดับ
+const TOPUPS = path.join(DIR, 'topups.json');
+const topups = (() => { const d = load(TOPUPS); return Array.isArray(d) ? d : []; })();
+const saveTopups = () => saveFile(TOPUPS, topups);
 
 /* ---------- รหัสผ่าน / บัญชีแอดมินเริ่มต้น ---------- */
 const hashPw = (pw, salt = crypto.randomBytes(16).toString('hex')) =>
@@ -293,6 +297,55 @@ app.get('/api/unit-images', needUser, async (req, res) => {
   }
   const out = {}; for (const id of ids) if (unitImgCache[id] && unitImgCache[id].url) out[id] = unitImgCache[id].url;
   res.json(out);
+});
+
+
+/* ---------- อันดับเติมเงินสูงสุด ---------- */
+const maskTop = n => n.length <= 4 ? n[0] + '***' : n.slice(0, 2) + '***' + n.slice(-2);
+const bodyCache = {}, idCache = {};
+async function robloxIdOf(name) {
+  const k = name.toLowerCase();
+  if (idCache[k] && Date.now() - idCache[k].t < 6 * 3600e3) return idCache[k].id;
+  try {
+    const r = await fetch('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usernames: [name], excludeBannedUsers: false }) });
+    const j = await r.json(); const id = j.data && j.data[0] ? j.data[0].id : null;
+    idCache[k] = { id, t: Date.now() }; return id;
+  } catch { return null; }
+}
+async function bodyOf(id) {
+  if (!id) return null;
+  if (bodyCache[id] && Date.now() - bodyCache[id].t < 3600e3) return bodyCache[id].url;
+  try {
+    const r = await fetch('https://thumbnails.roblox.com/v1/users/avatar?userIds=' + id + '&size=420x420&format=Png&isCircular=false');
+    const j = await r.json(); const d = j.data && j.data[0];
+    const url = d && d.state === 'Completed' ? d.imageUrl : null;
+    if (url) bodyCache[id] = { url, t: Date.now() };
+    return url;
+  } catch { return null; }
+}
+app.get('/api/topups', needUser, async (req, res) => {
+  const top = topups.slice().sort((a, b) => b.amount - a.amount).slice(0, 3);
+  const out = await Promise.all(top.map(async (t, i) => {
+    const id = await robloxIdOf(t.name);
+    return { rank: i + 1, name: req.user.role === 'admin' ? t.name : maskTop(t.name), amount: t.amount, userId: id, img: await bodyOf(id) };
+  }));
+  res.json(out);
+});
+// แอดมินดูชื่อจริงที่ตั้งไว้ (ไม่ถูกปิดบัง) เพื่อใช้แก้ไข
+app.get('/api/admin/topups', needAdmin, (req, res) => res.json(topups));
+app.put('/api/admin/topups', needAdmin, (req, res) => {
+  const a = Array.isArray((req.body || {}).list) ? req.body.list : null;
+  if (!a) return bad(res, 'ข้อมูลไม่ถูกต้อง');
+  const next = [];
+  for (const x of a.slice(0, 3)) {
+    const name = String(x && x.name || '').trim();
+    const amount = Math.round(Number(x && x.amount));
+    if (!name && !x.amount) continue;
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return bad(res, 'ชื่อ Roblox ไม่ถูกต้อง: ' + name);
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100000000) return bad(res, 'ยอดเงินไม่ถูกต้อง');
+    next.push({ name, amount });
+  }
+  topups.length = 0; topups.push(...next); saveTopups(); res.json(topups);
 });
 
 /* ---------- หลังบ้านแอดมิน ---------- */
