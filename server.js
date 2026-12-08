@@ -26,7 +26,7 @@ const saveNotices = () => saveFile(NOTICES, notices);
 // ลิงก์ช่วยเหลือ: Facebook หลัก / Facebook สำรอง / Discord
 const support = Object.assign({ fbMain: '', fbBackup: '', discord: '' }, load(SUPPORT));
 const saveSupport = () => saveFile(SUPPORT, support);
-// อันดับลูกค้าเติมเงินสูงสุด (แสดงบนแท่นหน้าแรก): [{ name: ชื่อ Roblox, amount: ยอดเติม }] สูงสุด 3 อันดับ
+// อันดับลูกค้าเติม Souls สูงสุด (แสดงบนแท่นหน้าแรก): [{ name: ชื่อ Roblox, amount: จำนวน Souls }] สูงสุด 3 อันดับ
 const TOPUPS = path.join(DIR, 'topups.json');
 const topups = (() => { const d = load(TOPUPS); return Array.isArray(d) ? d : []; })();
 const saveTopups = () => saveFile(TOPUPS, topups);
@@ -300,7 +300,7 @@ app.get('/api/unit-images', needUser, async (req, res) => {
 });
 
 
-/* ---------- อันดับเติมเงินสูงสุด ---------- */
+/* ---------- อันดับเติม Souls สูงสุด ---------- */
 const maskTop = n => n.length <= 4 ? n[0] + '***' : n.slice(0, 2) + '***' + n.slice(-2);
 const bodyCache = {}, idCache = {};
 async function robloxIdOf(name) {
@@ -342,7 +342,7 @@ app.put('/api/admin/topups', needAdmin, (req, res) => {
     const amount = Math.round(Number(x && x.amount));
     if (!name && !x.amount) continue;
     if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return bad(res, 'ชื่อ Roblox ไม่ถูกต้อง: ' + name);
-    if (!Number.isFinite(amount) || amount < 0 || amount > 100000000) return bad(res, 'ยอดเงินไม่ถูกต้อง');
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100000000) return bad(res, 'จำนวน Souls ไม่ถูกต้อง');
     next.push({ name, amount });
   }
   topups.length = 0; topups.push(...next); saveTopups(); res.json(topups);
