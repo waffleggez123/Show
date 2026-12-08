@@ -404,6 +404,9 @@ main{padding-top:48px}
 .pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .pc .fig{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
 .pc .fig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0008)}
+.pc .fig img.avatar-dance{animation:avatarDance 1.25s ease-in-out infinite;transform-origin:50% 92%;}
+@keyframes avatarDance{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}25%{transform:translateY(-8px) rotate(3deg) scale(1.03)}50%{transform:translateY(0) rotate(-2deg) scale(1)}75%{transform:translateY(-5px) rotate(4deg) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.pc .fig img.avatar-dance{animation:none}}
 .pc .fig .ph{width:60%;aspect-ratio:1;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--sub);font-size:1.6rem}
 .pc .nm{font:600 1rem 'IBM Plex Sans Thai',sans-serif;margin:4px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc .am{font:700 1.3rem 'IBM Plex Sans Thai',sans-serif;color:#fff}
@@ -669,7 +672,7 @@ async function loadHome(){
     const card = (r, crown) => {
       const x = by(r);
       if (!x) return `<div class="pc r${r}"><div class="fig"><div class="ph">?</div></div><div class="nm">ยังไม่มีอันดับ</div><div class="am">-</div><div class="step"><b>${r}</b></div></div>`;
-      return `<div class="pc r${r}"><span class="crown">${crown}</span><div class="fig">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : `<div class="ph">?</div>`}</div><div class="nm">${esc(x.name)}</div><div class="am">${fmtNum(x.amount)} souls</div><div class="step"><b>${r}</b><small>เติม Souls สูงสุดอันดับ ${r}</small></div></div>`;
+      return `<div class="pc r${r}"><span class="crown">${crown}</span><div class="fig">${x.img ? `<img class="avatar-dance" src="${esc(x.img)}" alt="ตัวละคร Roblox ของ ${esc(x.name)}" loading="lazy">` : `<div class="ph">?</div>`}</div><div class="nm">${esc(x.name)}</div><div class="am">${fmtNum(x.amount)} souls</div><div class="step"><b>${r}</b><small>เติม Souls สูงสุดอันดับ ${r}</small></div></div>`;
     };
     $('#podium').innerHTML = card(2, '🥈') + card(1, '👑') + card(3, '🥉');
   } catch { $('#podium').innerHTML = '<div class="empty" style="grid-column:1/-1">โหลดอันดับไม่ได้</div>'; }
