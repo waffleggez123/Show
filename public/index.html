@@ -1,96 +1,192 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0919">
-<title>Roblox Status</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0b0919;--panel:#151229;--raise:#1d1940;--line:#2b2650;--text:#f1eeff;--sub:#9a93c4;--violet:#8f6bff;--pink:#ff5fa2;--on:#35f09a;--off:#5d5780;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;font:400 1rem/1.5 'IBM Plex Sans Thai',sans-serif,system-ui,sans-serif;background:var(--ink);color:var(--text);overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 75%);opacity:.45}
-.blob{position:fixed;z-index:-1;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
-.b1{background:var(--violet);top:-20vmax;left:-12vmax}
-.b2{background:var(--pink);bottom:-24vmax;right:-14vmax;animation-delay:-9s}
-@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:820px;margin:auto;padding:18px 18px 0}
-.logo{font:700 1.25rem 'IBM Plex Sans Thai',sans-serif;margin-right:auto;display:flex;align-items:center;gap:10px;letter-spacing:.02em}
-.logo i{width:12px;height:12px;border-radius:3px;background:var(--on);transform:rotate(45deg);animation:beat 2s ease-in-out infinite}
-@keyframes beat{50%{box-shadow:0 0 0 7px #35f09a22,0 0 18px var(--on)}}
-.tabs{display:flex;gap:4px;position:relative}
-.tabs button{font:500 .95rem 'IBM Plex Sans Thai',sans-serif;color:var(--sub);background:none;border:0;padding:8px 10px;cursor:pointer;position:relative;transition:color .2s}
-.tabs button.active{color:var(--text)}
-.tabs button:hover{color:var(--text)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
-main{max-width:820px;margin:auto;padding:34px 18px 60px}
-.pane{animation:fade .4s ease both}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}}
-h1{font:700 clamp(1.9rem,6vw,2.9rem)/1.15 'IBM Plex Sans Thai',sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-h1 .num{color:var(--on);text-shadow:0 0 28px #35f09a66;display:inline-block;min-width:.6em}
-.sub{color:var(--sub);margin:0 0 26px}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--on);margin-bottom:12px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--on);animation:ping 1.6s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 #35f09a99}100%{box-shadow:0 0 0 10px #35f09a00}}
-.search{position:relative;margin-bottom:14px}
-.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--sub);fill:none;stroke-width:2;transition:stroke .2s}
-.search:focus-within svg{stroke:var(--violet)}
-input{width:100%;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 46px;transition:border-color .2s,box-shadow .2s}
-input::placeholder{color:var(--off)}
-input:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #8f6bff26,0 0 28px #8f6bff30}
-.chips{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto}
-.chips button{font:inherit;font-size:.9rem;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;white-space:nowrap;transition:all .2s}
-.chips button.active{color:#fff;background:var(--violet);border-color:var(--violet);box-shadow:0 0 18px #8f6bff66}
-.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 12px;margin-bottom:10px;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
-.row.on{border-color:#35f09a40;background:linear-gradient(90deg,#35f09a12,var(--panel) 45%)}
-.row:hover{transform:translateX(4px);border-color:var(--violet);box-shadow:0 8px 28px #8f6bff26}
-.row:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
-.rise{animation:rise .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i) * 60ms)}
-@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
-.av{width:56px;height:56px;border-radius:14px;background:var(--raise);display:grid;place-items:center;font:700 1.4rem 'IBM Plex Sans Thai',sans-serif;color:var(--sub);flex:none;position:relative}
-.av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-.av.on{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--on);animation:ring 2.4s ease-in-out infinite}
-@keyframes ring{50%{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--on),0 0 22px 4px #35f09a66}}
-.av.big{width:96px;height:96px;border-radius:22px;font-size:2.4rem}
-.info{flex:1;min-width:0;display:block}
-.info b{display:block;font-weight:500;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.info small{display:block;color:var(--sub);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.info em{display:block;font-style:normal;color:var(--pink);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;font-weight:500;color:var(--off);flex:none}
-.badge i{width:9px;height:9px;border-radius:50%;background:var(--off)}
-.badge.on{color:var(--on)}.badge.on i{background:var(--on);animation:ping 1.6s infinite}
-.empty{text-align:center;color:var(--sub);padding:44px 0;animation:fade .4s both}
-.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#05040ec0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.ov.open{opacity:1;visibility:visible}
-.panel{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;transform:translateY(28px) scale(.96);transition:transform .35s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 30px 80px #000a,0 0 60px #8f6bff22}
-.ov.open .panel{transform:none}
-.x,.hx,.jx,.nx,.sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--raise);color:var(--sub);font-size:1.3rem;cursor:pointer;transition:all .2s}
-.x:hover,.hx:hover,.jx:hover,.nx:hover,.sx:hover{color:#fff;background:var(--violet);transform:rotate(90deg)}
-.hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding-right:30px}
-.hero h2{font:700 1.5rem/1.2 'IBM Plex Sans Thai',sans-serif;margin:0;word-break:break-word}
-.hero p{margin:2px 0 8px;color:var(--sub)}
-.lookcard{background:linear-gradient(135deg,#ff5fa222,#8f6bff22);border:1px solid #ff5fa244;border-radius:14px;padding:12px 16px;margin-bottom:16px}
-.lookcard small{display:block;color:var(--sub);font-size:.8rem}
-.lookcard b{font-weight:500;color:var(--pink)}
-dl{margin:0 0 18px;display:grid;gap:2px}
-dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
-dt{color:var(--sub)}dd{margin:0;text-align:right;word-break:break-all}
-dd a{color:var(--violet);text-decoration:none}
-.acts{display:flex;gap:10px}
-.btn{flex:1;text-align:center;font:500 .95rem 'IBM Plex Sans Thai',sans-serif;padding:12px;border-radius:12px;border:1px solid var(--violet);background:var(--violet);color:#fff;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #8f6bff66}
-.btn.ghost{background:none;color:var(--text);border-color:var(--line)}
-.me{display:flex;gap:8px;align-items:center;margin-left:8px}
-.me a,.me button{font:inherit;font-size:.8rem;color:var(--sub);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;text-decoration:none;transition:all .2s}
-.me a:hover,.me button:hover{color:#fff;border-color:var(--violet)}
-.farm{background:linear-gradient(135deg,#35f09a14,#8f6bff1f);border:1px solid #35f09a44;border-radius:14px;padding:12px 16px;margin-bottom:16px}
-.farm small{display:block;color:var(--sub);font-size:.8rem}
-.farm b{font-weight:500;color:var(--on);font-size:1.05rem}
-.fbar{height:6px;border-radius:99px;background:var(--raise);margin:10px 0 8px;overflow:hidden}
-.fbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--violet),var(--on));transition:width 1s linear}
-.ft{font:600 1.15rem 'IBM Plex Sans Thai',sans-serif;font-variant-numeric:tabular-nums}
-.ft.done{color:var(--on)}
-.items{background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
-.items small{display:block;color:var(--sub);font-size:.8rem;margin-bottom:4px}
+.ov.open .panel{animation:panelglow 3.2s ease-in-out infinite alternate}
+@keyframes panelglow{to{box-shadow:0 30px 80px #000a,0 0 90px #8f6bff3d,0 0 28px #ff5fa222}}
+.panel[data-anim]>*{animation:rise .6s cubic-bezier(.2,.9,.3,1) both}
+.panel[data-anim]>:nth-child(2){animation-delay:.05s}.panel[data-anim]>:nth-child(3){animation-delay:.1s}.panel[data-anim]>:nth-child(4){animation-delay:.15s}.panel[data-anim]>:nth-child(5){animation-delay:.2s}.panel[data-anim]>:nth-child(6){animation-delay:.25s}.panel[data-anim]>:nth-child(7){animation-delay:.3s}.panel[data-anim]>:nth-child(8){animation-delay:.35s}
+.av.big.on{animation:ring 2.4s ease-in-out infinite,float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.chips button{transition:all .25s cubic-bezier(.2,.9,.3,1.3)}
+.chips button:hover{transform:translateY(-2px);border-color:var(--violet)}
+.search:focus-within{animation:lift .4s both}
+@keyframes lift{to{transform:translateY(-2px)}}
+.nt{transition:transform .25s}.nt:hover{transform:translateX(3px)}
+.bell:hover svg{animation:wiggle .8s}
+#boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--ink);animation:bootOut .7s ease 1.15s forwards}
+#boot .bl{display:flex;flex-direction:column;align-items:center;gap:20px;font:700 1.9rem 'IBM Plex Sans Thai',sans-serif;letter-spacing:.06em}
+#boot .dm{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--on),var(--violet));transform:rotate(45deg);animation:bootDm 1.1s cubic-bezier(.2,.9,.3,1) both,beat 2s ease-in-out 1.1s infinite;box-shadow:0 0 30px #35f09a66}
+#boot b{background:linear-gradient(90deg,#fff,#b9a4ff,#ff9fcb,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 3s linear infinite,fade .8s .2s both}
+#boot .bb{width:170px;height:3px;border-radius:9px;background:var(--raise);overflow:hidden}
+#boot .bb i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--pink),var(--on));transform-origin:left;animation:bar 1.15s cubic-bezier(.3,.8,.3,1) both}
+@keyframes bar{from{transform:scaleX(0)}}
+@keyframes bootDm{from{transform:rotate(-200deg) scale(0);opacity:0}to{transform:rotate(45deg) scale(1)}}
+@keyframes bootOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#boot,#glow{display:none}}
+/* ===== Support ===== */
+.spbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:36px;padding:0 16px;font:500 .9rem 'IBM Plex Sans Thai',sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:all .2s}
+header{gap:6px}.bell,.me{margin-left:0}.me{gap:6px}
+.spbtn:hover{border-color:var(--violet);box-shadow:0 6px 22px #8f6bff30}
+.spbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sov{z-index:75}
+.spanel{width:min(440px,100%)}
+.spanel h3{font:700 1.3rem 'IBM Plex Sans Thai',sans-serif;margin:0 40px 2px 0}
+.spanel p{margin:0 0 6px;color:var(--sub);font-size:.9rem}
+.spanel .empty{padding:26px 0}
+.sl{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;background:var(--raise);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+.sl:hover{border-color:var(--violet);box-shadow:0 6px 24px #8f6bff30;transform:translateY(-2px)}
+.sl .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 1.35rem 'IBM Plex Sans Thai',sans-serif}
+.sl .si.fb{background:#1877f2}.sl .si.dc{background:#5865f2}
+.sl .si svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl .t{flex:1;min-width:0}
+.sl .t b{display:block;font-weight:500}
+.sl .t small{display:block;color:var(--sub);font-size:.8rem}
+/* เมนูย่อย: สถานะการฟาร์ม */
+.dd{position:relative;display:flex}
+.tabs .ddb{display:inline-flex;align-items:center;gap:6px}
+.ddb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.dd.open .ddb svg,.dd:not(.shut):hover .ddb svg{transform:rotate(180deg)}
+.ddm{position:absolute;top:100%;left:50%;min-width:100%;padding-top:10px;z-index:45;opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1),visibility .2s}
+.dd.open .ddm,.dd:not(.shut):hover .ddm{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.ddm .in{display:grid;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000a,0 0 40px #8f6bff22}
+.tabs .ddm button{display:block;width:100%;text-align:left;white-space:nowrap;padding:9px 16px;border-radius:10px;font-size:.95rem}
+.tabs .ddm button:hover{background:var(--raise);color:var(--text)}
+.tabs .ddm button.active{background:#8f6bff26;color:#fff}
+/* หน้าแรก: ข้อความหลัก */
+.hh{padding:10px 0 30px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.hh h1{font-size:clamp(2.1rem,6.6vw,3.7rem);line-height:1.18;margin:0 0 14px}
+.hh p{margin:0 0 22px;color:var(--sub);font-size:1.05rem;max-width:34em}
+.hha{max-width:400px}
+.pane h2.onl{font:700 clamp(1.5rem,4.6vw,2.1rem)/1.2 'IBM Plex Sans Thai',sans-serif;margin:0 0 6px;background:linear-gradient(180deg,#fff,#c9bcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pane h2.onl .num{background:linear-gradient(90deg,#35f09a,#8f6bff,#ff5fa2,#35f09a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 18px #35f09a55);display:inline-block;min-width:.6em}
+@media (max-width:640px){.hh{padding-top:0}.hh p{font-size:.95rem}}
+@media (min-width:901px){header,main{max-width:920px}}
+@media (max-width:900px){.spbtn{width:36px;padding:0;border-radius:50%}.spbtn span{display:none}}
+@media (min-width:641px) and (max-width:806px){.logo{font-size:1.05rem;gap:8px}.tabs button{padding:8px 7px}.me a,.me button{padding:4px 9px}}
+.sl .go{flex:none;width:18px;height:18px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){.logo{font-size:1.05rem;gap:8px}.bell,.me{margin-left:0}.spbtn{width:36px;padding:0;border-radius:50%}.spbtn span{display:none}}
+@media (max-width:380px){.logo{font-size:.95rem;gap:6px}.me button{padding:4px 9px}}
+/* ===== แถบเมนูด้านบนสไตล์ ZENX SHOP: แถบดำเต็มความกว้าง แยกจากเนื้อหาด้วยเส้นขอบ แบ่งกลุ่มเมนู/ปุ่มให้ไม่ติดกัน ===== */
+header{position:sticky;top:0;z-index:30;max-width:none;margin:0;gap:10px;min-height:66px;padding:0 max(18px,calc((100% - 1040px)/2));background:#07060fe8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 12px 40px #0009}
+.tabs{gap:6px;margin-right:8px;padding-right:18px;border-right:1px solid var(--line)}
+.tabs button{padding:8px 14px}
+.bell{margin-left:6px}
+.me{gap:8px}
+.spbtn{margin-left:4px}
+main{padding-top:48px}
+@media (max-width:900px){.tabs{gap:2px;margin-right:4px;padding-right:12px}.tabs button{padding:8px 9px}}
+@media (max-width:640px){header{min-height:58px;gap:8px;padding:0 14px}main{padding-top:28px}}
+
+/* ===== หน้าแรก: ข้อความซ้าย / แท่นเติมเงินสูงสุดขวา ===== */
+.hh2{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:center;min-height:calc(100vh - 190px);padding:0 0 24px}
+.hh2 .hl h1{font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.22;font-weight:600;margin:0 0 14px}
+.hh2 .hl p{margin:0 0 22px;color:var(--sub);font-size:1.02rem}
+.hr{display:flex;flex-direction:column;align-items:center}
+.pt{font:600 1.15rem 'IBM Plex Sans Thai',sans-serif;color:#ffd76a;margin-bottom:10px}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:10px;width:100%;max-width:680px}
+.pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pc .fig{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
+.pc .fig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0008)}
+.pc .fig .ph{width:60%;aspect-ratio:1;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--sub);font-size:1.6rem}
+.pc .nm{font:600 1rem 'IBM Plex Sans Thai',sans-serif;margin:4px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .am{font:700 1.3rem 'IBM Plex Sans Thai',sans-serif;color:#fff}
+.step{width:100%;margin-top:6px;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;border:1px solid var(--line);box-shadow:0 0 24px -8px var(--c)}
+.step b{font:700 2.4rem 'IBM Plex Sans Thai',sans-serif;color:var(--c)}
+.step small{color:var(--sub);font-size:.78rem}
+.pc.r1{--c:#ffd76a}.pc.r2{--c:#cfd6ea}.pc.r3{--c:#e08a3c}
+.pc.r1 .step{height:150px;background:linear-gradient(180deg,#ffd76a33,#ffd76a08)}
+.pc.r2 .step{height:110px;background:linear-gradient(180deg,#cfd6ea2e,#cfd6ea08)}
+.pc.r3 .step{height:80px;background:linear-gradient(180deg,#e08a3c2e,#e08a3c08)}
+.pc .crown{font-size:1.5rem;line-height:1}
+.tpedit{flex:none;margin-top:14px;padding:6px 14px;font-size:.8rem}
+.trow{display:grid;grid-template-columns:28px 1fr 100px;gap:8px;margin-bottom:8px;align-items:center}
+.trow input{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;min-width:0}
+@media (max-width:760px){.hh2{grid-template-columns:1fr;gap:18px;min-height:0}.hh2 .hl{text-align:left}}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div class="bl"><span class="dm"></span><b>Roblox Status</b><div class="bb"><i></i></div></div></div>
+<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div>
+<header>
+  <div class="logo"><i></i>Roblox Status</div>
+  <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหารายชื่อ</button>
+    <div class="dd" id="dd">
+      <button class="ddb" id="ddb" aria-haspopup="menu" aria-expanded="false">สถานะการฟาร์ม<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="ddm" role="menu"><div class="in">
+        <button role="menuitem" data-tab="queue">รอคิว</button><button role="menuitem" data-tab="working">กำลังทำ</button><button role="menuitem" data-tab="cancel">ยกเลิก</button>
+      </div></div>
+    </div>
+    <i class="ind"></i></nav>
+  <button class="bell" id="bell" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button>
+  <div class="me" id="me"></div>
+  <button class="spbtn" id="spBtn" aria-label="Support"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19c0 1.7-1.8 3-4.5 3H12"/></svg><span>Support</span></button>
+</header>
+<main>
+  <section id="home" class="pane">
+    <div class="hh2">
+      <div class="hl">
+        <h1>เวลาเป็นของคุณ<br>ส่วนงานฟาร์มเป็นของเรา</h1>
+        <p>ดูคิว งานที่กำลังทำ และคนที่ออนไลน์ได้ในที่เดียว</p>
+        <div class="acts hha"><button class="btn" data-go="working">ดูสถานะการฟาร์ม</button><button class="btn ghost" data-go="search">ค้นหารายชื่อ</button></div>
+      </div>
+      <div class="hr">
+        <div class="pt">👑 ลูกค้าเติม Souls สูงสุด</div>
+        <div class="podium" id="podium"></div>
+        <button class="btn ghost tpedit" id="tpEdit" hidden>แก้ไขอันดับ</button>
+      </div>
+    </div>
+    <div class="ov" id="tov" role="dialog" aria-modal="true"><div class="panel" style="max-width:420px">
+      <h3>แก้ไขอันดับเติม Souls</h3>
+      <p class="sub" style="margin-bottom:14px">ใส่ชื่อ Roblox (ภาษาอังกฤษ) และจำนวน Souls ระบบจะเรียงอันดับให้เอง</p>
+      <div id="tform"></div>
+      <div class="acts" style="margin-top:14px"><button class="btn ghost" id="tCancel">ยกเลิก</button><button class="btn" id="tSave">บันทึก</button></div>
+      <p class="sub" id="tmsg" style="margin:10px 0 0"></p>
+    </div></div>
+  </section>
+  <section id="search" class="pane" hidden>
+    <h1>ค้นหารายชื่อ</h1>
+    <p class="sub">พิมพ์ชื่อผู้ใช้ ชื่อที่แสดง หรือ User ID</p>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" placeholder="เช่น Builderman" autocomplete="off" aria-label="ค้นหา"></label>
+    <div class="chips" id="chips"><button class="active" data-f="all">ทั้งหมด</button><button data-f="on">ออนไลน์</button><button data-f="off">ออฟไลน์</button></div>
+    <div id="searchList"></div>
+  </section>
+  <section id="queue" class="pane" hidden>
+    <h1>รอคิว</h1>
+    <p class="sub" id="queueSub">เรียงตามลำดับคิว อัปเดตสด</p>
+    <div id="queueList"></div>
+  </section>
+  <section id="working" class="pane" hidden>
+    <h1>กำลังทำ</h1>
+    <p class="sub" id="workingSub">งานที่กำลังดำเนินการอยู่ตอนนี้</p>
+    <div id="workingList"></div>
+  </section>
+  <section id="cancel" class="pane" hidden>
+    <h1>ยกเลิก</h1>
+    <p class="sub" id="cancelSub">งานที่ถูกยกเลิก</p>
+    <div id="cancelList"></div>
+  </section>
+</main>
+<nav class="dock">
+  <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>ค้นหา</button>
+  <button data-tab="queue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>รอคิว</button>
+  <button data-tab="working"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>กำลังทำ</button>
+  <button data-tab="cancel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>ยกเลิก</button>
+  <i class="pill"></i>
+</nav>
+<div class="ov" id="wov" role="dialog" aria-modal="true" aria-label="ประกาศใหม่"><div class="panel wpanel">
+  <div class="whead"><span class="wbell"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg></span><div><h3>ประกาศใหม่</h3><small id="wcount"></small></div></div>
+  <div class="nlist" id="wlist"></div>
+  <div class="acts"><button class="btn ghost" id="wall">ดูทั้งหมด</button><button class="btn" id="wok">รับทราบ</button></div>
+</div></div>
+<div class="ov" id="nov" role="dialog" aria-modal="true" aria-label="การแจ้งเตือน"><aside class="drawer">
+  <button class="nx" aria-label="ปิด">×</button>
+  <h3>การแจ้งเตือน</h3>
+  <button class="linkbtn" id="readall">ทำเครื่องหมายว่าอ่านแล้วทั้งหมด</button>
+  <div class="nlist" id="nlist"></div>
+</aside></div>
+<div id="ntoast" role="status"></div>
+<div class="ov" id="sov" role="dialog" aria-modal="true" aria-label="Support"><div class="panel spanel">
+  <button class="sx" aria-label="ปิด">×</button>
+  <h3>Support</h3>
+  <p>ติดต่อทีมงานได้ที่ช่องทางด้านล่าง</p>
+  <div id="slist"></div>
+</div></div>
