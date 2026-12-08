@@ -395,12 +395,12 @@ main{padding-top:48px}
 @media (max-width:640px){header{min-height:58px;gap:8px;padding:0 14px}main{padding-top:28px}}
 
 /* ===== หน้าแรก: ข้อความซ้าย / แท่นเติมเงินสูงสุดขวา ===== */
-.hh2{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:center;min-height:calc(100vh - 190px);padding:0 0 24px}
+.hh2{display:grid;grid-template-columns:1fr 1.1fr;gap:78px;align-items:center;min-height:calc(100vh - 190px);padding:0 0 24px}
 .hh2 .hl h1{font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.22;font-weight:600;margin:0 0 14px}
 .hh2 .hl p{margin:0 0 22px;color:var(--sub);font-size:1.02rem}
 .hr{display:flex;flex-direction:column;align-items:center}
 .pt{font:600 1.15rem 'IBM Plex Sans Thai',sans-serif;color:#ffd76a;margin-bottom:10px}
-.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:10px;width:100%;max-width:680px}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:28px;width:100%;max-width:760px;padding:0 14px;box-sizing:border-box}
 .pc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .pc .fig{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
 .pc .fig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0008)}
@@ -421,7 +421,9 @@ main{padding-top:48px}
 .tpedit{flex:none;margin-top:14px;padding:6px 14px;font-size:.8rem}
 .trow{display:grid;grid-template-columns:28px 1fr 100px;gap:8px;margin-bottom:8px;align-items:center}
 .trow input{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;min-width:0}
+@media (max-width:900px){.hh2{gap:34px}}
 @media (max-width:760px){.hh2{grid-template-columns:1fr;gap:18px;min-height:0}.hh2 .hl{text-align:left}}
+@media (max-width:760px){.podium{gap:12px;padding:0 4px}}
 </style>
 </head>
 <body>
