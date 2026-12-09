@@ -659,7 +659,7 @@ async function ensureBagImages(p){
   if (!need.length) return;
   try { Object.assign(wikiImgs, await api('/api/wiki-images?names=' + need.map(encodeURIComponent).join('|'))); need.forEach(n => { if (!(n in wikiImgs)) wikiImgs[n] = null; }); } catch {}
 }
-const unitTile = u => `<div class="jun" title="${esc(u.name)}">${wikiImgs[u.name] ? `<img src="${esc(wikiImgs[u.name])}" alt="" loading="lazy">` : `<span>${esc((u.name || '?').trim().slice(0, 2).toUpperCase())}</span>`}${u.level != null ? `<b>Lv.${esc(u.level)}</b>` : ''}</div>`;
+const unitTile = u => `<div class="jun" title="${esc(u.name)}">${wikiImgs[u.name] ? `<img src="${esc(wikiImgs[u.name])}" alt="" loading="lazy" onerror="this.remove()">` : `<span>${esc((u.name || '?').trim().slice(0, 2).toUpperCase())}</span>`}${u.level != null ? `<b>Lv.${esc(u.level)}</b>` : ''}</div>`;
 const avatar = (p, cls = '') => `<span class="av ${p.online ? 'on' : ''} ${cls}">${
   avatars[p.userId] ? `<img src="${esc(avatars[p.userId])}" alt="" loading="lazy">` : esc(((p.displayName || p.name)[0] || '?').toUpperCase())}</span>`;
 const badge = p => `<span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'ออนไลน์' : 'ออฟไลน์'}</span>`;
@@ -901,10 +901,10 @@ function jobList(p){
     const pills = `<div class="jpills">${BAGCATS.map(([k, n]) => `<button class="jpill${jbag === k ? ' active' : ''}" data-b="${k}">${n}<b>${cnt(k)}</b></button>`).join('')}</div>`;
     if (jbag === 'unit') {
       const list = (p.collection || []).length ? p.collection : (p.units || []);
-      const ur = u => `<div class="it"><span class="il">${wikiImgs[u.name] ? `<img class="bagimg" src="${esc(wikiImgs[u.name])}" alt="" loading="lazy">` : ''}<span>${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
+      const ur = u => `<div class="it"><span class="il">${wikiImgs[u.name] ? `<img class="bagimg" src="${esc(wikiImgs[u.name])}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
       return pills + (list.length ? `<div class="jbag"><div class="jsub">ยูนิตทั้งหมด · ${list.length}</div>${list.map(ur).join('')}</div>` : `<div class="empty">ยังไม่มีข้อมูลยูนิต</div>`);
     }
-    return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${wikiImgs[i.label] ? `<img class="bagimg" src="${esc(wikiImgs[i.label])}" alt="" loading="lazy">` : bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
+    return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${wikiImgs[i.label] ? `<img class="bagimg" src="${esc(wikiImgs[i.label])}" alt="" loading="lazy" onerror="this.remove()">` : bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
   }
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
