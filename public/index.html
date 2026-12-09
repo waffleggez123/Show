@@ -871,7 +871,7 @@ function renderHist(p){
 const fmtDur = m => { m = Math.round(m || 0); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), x = m % 60; return [d && d + ' วัน', h && h + ' ชม.', x && x + ' นาที'].filter(Boolean).join(' ') || 'ไม่กำหนดเวลา'; };
 const farmTotalMin = f => f.minutes != null ? f.minutes : (f.endsAt && f.startedAt ? Math.round((f.endsAt - f.startedAt) / 60000) : 0);
 let jtab = 'hist', jbag = 'all';
-const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู'], ['unit', 'ยูนิต']];
+const BAGCATS = [['all', 'ทั้งหมด'], ['charm', 'Charms'], ['portal', 'ประตู']];
 // รูปประตู: ชื่อมีคำใน keywords ก็ใช้รูปนั้น ประตูที่ไม่ตรงอะไรเลยใช้รูปม่วงเป็นค่าเริ่มต้น
 const PORTAL_ICONS = { portal_sky: ['sky'], portal_explosion: ['explosion'], portal_red: [] };
 const bagIcon = i => {
@@ -898,10 +898,9 @@ function jobList(p){
     const pills = `<div class="jpills">${BAGCATS.map(([k, n]) => `<button class="jpill${jbag === k ? ' active' : ''}" data-b="${k}">${n}<b>${cnt(k)}</b></button>`).join('')}</div>`;
     if (jbag === 'unit') {
       const list = (p.collection || []).length ? p.collection : (p.units || []);
-      const ur = u => `<div class="it"><span class="il">${wikiImgs[u.name] ? `<img class="bagimg" src="${esc(wikiImgs[u.name])}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(u.name)}</span></span><b>${u.level != null ? 'Lv. ' + fmtNum(u.level) : '-'}</b></div>`;
-      return pills + (list.length ? `<div class="jbag"><div class="jsub">ยูนิตทั้งหมด · ${list.length}</div>${list.map(ur).join('')}</div>` : `<div class="empty">ยังไม่มีข้อมูลยูนิต</div>`);
+      return pills;
     }
-    return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il">${wikiImgs[i.label] ? `<img class="bagimg" src="${esc(wikiImgs[i.label])}" alt="" loading="lazy" onerror="this.remove()">` : bagIcon(i)}<span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
+    return pills + (a.length ? `<div class="jbag">${a.map(i => `<div class="it"><span class="il"><span>${esc(i.label)}</span></span><b>${fmtNum(i.value)}</b></div>`).join('')}</div>` : `<div class="empty">${all.length ? 'ไม่มีของในหมวดนี้' : 'ยังไม่มีข้อมูลกระเป๋า'}</div>`);
   }
   const h = p.history || [];
   return h.length ? h.map(x => { const label = x.label || 'summer pearls'; return `<div class="hi">${evOf(label) ? icon(evOf(label), 'lg') : ''}<span class="hm"><b>${esc(label)}</b><small>${fmtDT(x.time)}${x.time ? ' · ' + ago(x.time) : ''}</small></span><span class="hg">+${fmtNum(x.gain)}</span></div>`; }).join('') : '<div class="empty">ยังไม่มีประวัติการเล่น</div>';
@@ -933,7 +932,7 @@ function sheet(p){
   setTimeout(() => { const l = $('#panel .jlist'); if (l && keepScroll) l.scrollTop = keepScroll; }, 0);
   return `<button class="x" aria-label="ปิด">×</button><div class="jwrap">
     <div class="jleft">
-      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span>${p.level ? `<span class="lvl">Lv. ${fmtNum(p.level)}</span>` : ''}</div></div>
+      <div class="hero"><div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span>${p.level ? `<span class="lvl">Lv. ${fmtNum(p.level)}</span>` : ''}</div></div>
       ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
       ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${guaranteeBars(f)}${live}</div>` : ''}
       ${stat4(p)}
@@ -949,7 +948,6 @@ function sheet(p){
       <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a></div>
     </div>
     <div class="jright">
-      ${jobHead(p)}
       <div class="jstats">${tabs.map(([k, n, v]) => `<button class="jstat${jtab === k ? ' active' : ''}" data-t="${k}"><b>${v}</b><span>${n}</span></button>`).join('')}</div>
       <div class="jlist">${jobList(p)}</div>
     </div>
