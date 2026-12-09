@@ -36,3 +36,16 @@ input:focus,select:focus{border-color:var(--violet)!important;box-shadow:0 0 0 4
 .row,.item,.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .row:hover,.item:hover,.card:hover{transform:translateY(-4px);border-color:#6aeaff88!important;box-shadow:0 14px 34px #02060d99,0 0 22px #35d9f21c}
 @media (prefers-reduced-motion:reduce){body::after{animation:none!important}}
+
+/* Phantom identity layer */
+header,.top{position:relative;isolation:isolate}
+header::after,.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#35d9f2, #9b7bff,transparent);opacity:.7;box-shadow:0 0 18px #35d9f2}
+.logo{color:#f2fbff!important;text-shadow:0 0 22px #35d9f266}
+.logo i{background:linear-gradient(135deg,#6affd0,#35d9f2)!important;box-shadow:0 0 18px #35d9f2!important}
+.tabs button.active{color:#fff!important;text-shadow:0 0 16px #35d9f2}
+.tabs button.active::after{background:linear-gradient(90deg,#35d9f2,#9b7bff)!important;box-shadow:0 0 14px #35d9f2}
+.pane{animation:phantomIn .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes phantomIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.box,.card,.panel,.stat,.item,.row{position:relative;overflow:hidden}
+.box::before,.card::before,.panel::before,.stat::before,.item::before,.row::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff09,transparent 35%,#35d9f207 70%,transparent);transform:translateX(-100%);transition:transform .7s ease}
+.box:hover::before,.card:hover::before,.panel:hover::before,.stat:hover::before,.item:hover::before,.row:hover::before{transform:translateX(100%)}
