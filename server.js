@@ -175,7 +175,7 @@ const cleanCollection = a => !Array.isArray(a) ? null : a.slice(0, 400).filter(u
   .map(u => ({ name: u.name.slice(0, 40), level: Number.isFinite(Number(u.level)) ? Number(u.level) : null }));
 const cleanBag = a => !Array.isArray(a) ? null : a.slice(0, 100)
   .filter(i => i && typeof i.label === 'string' && Number.isFinite(Number(i.value)))
-  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}) }));
+  .map(i => ({ label: i.label.slice(0, 40), value: Number(i.value), ...(typeof i.cat === 'string' && i.cat ? { cat: i.cat.slice(0, 12) } : {}), image: /^\d{5,20}$/.test(String(i.image)) ? String(i.image) : '' }));
 // % ความสำเร็จของการันตี อ่านจากเกม เช่น { misty_g: 40, megumin_g: 100 }
 const cleanProgress = o => {
   if (!o || typeof o !== 'object') return null;
