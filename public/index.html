@@ -932,7 +932,7 @@ function sheet(p){
   setTimeout(() => { const l = $('#panel .jlist'); if (l && keepScroll) l.scrollTop = keepScroll; }, 0);
   return `<button class="x" aria-label="ปิด">×</button><div class="jwrap">
     <div class="jleft">
-      <div class="hero"><div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span>${p.level ? `<span class="lvl">Lv. ${fmtNum(p.level)}</span>` : ''}</div></div>
+      <div class="hero">${avatar(p, 'big')}<div><h2>${esc(p.displayName)}</h2><p>@${uname(p)}</p><span class="badge${p.online ? ' on' : ''}"><i></i>${p.online ? 'กำลังเล่นอยู่' : 'ออฟไลน์'}</span>${p.level ? `<span class="lvl">Lv. ${fmtNum(p.level)}</span>` : ''}</div></div>
       ${p.online && p.lookingFor ? `<div class="lookcard"><small>กำลังหา</small><b>${esc(p.lookingFor)}</b></div>` : ''}
       ${f ? `<div class="farm ${st}"><span class="fst ${c}">${jobLabel(f, st)}${qp}</span>${farmChips(f)}${guaranteeBars(f)}${live}</div>` : ''}
       ${stat4(p)}
@@ -948,6 +948,7 @@ function sheet(p){
       <div class="acts"><a class="btn" href="https://www.roblox.com/users/${p.userId}/profile" target="_blank" rel="noopener">เปิดใน Roblox</a></div>
     </div>
     <div class="jright">
+      ${jobHead(p)}
       <div class="jstats">${tabs.map(([k, n, v]) => `<button class="jstat${jtab === k ? ' active' : ''}" data-t="${k}"><b>${v}</b><span>${n}</span></button>`).join('')}</div>
       <div class="jlist">${jobList(p)}</div>
     </div>
