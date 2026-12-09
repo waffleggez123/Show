@@ -881,14 +881,12 @@ const bagIcon = i => {
 };
 const bagCat = i => (i.cat === 'portal' || /portal|ประตู/i.test(i.label)) ? 'portal' : /charm/i.test(i.label) ? 'charm' : 'other';
 function jobHead(p){
-  const m = p.match, chars = p.characters || [];
+  const m = p.match;
   let top;
   if (!m) top = `<span class="jst"><i></i>ยังไม่มีข้อมูลแมตช์</span>`;
   else if (m.inMatch === false) top = `<span class="jst"><i></i>ไม่ได้อยู่ในแมตช์</span>`;
   else top = `<span class="jst on"><i></i>อยู่ในแมตช์</span><div class="jmode">${esc(m.mode || 'แมตช์')}</div>${m.map ? `<div class="jmap">${esc(m.map)}</div>` : ''}<div class="jmeta">${[m.difficulty, m.tier ? 'Tier ' + m.tier : '', m.wave != null ? 'เวฟ ' + m.wave : '', m.party ? 'ตี้ ' + m.party + ' คน' : ''].filter(Boolean).map(esc).join(' · ')}</div>`;
-  const team = (p.units || []).slice().sort((a, b) => (a.slot || 0) - (b.slot || 0));
-  const cs = team.length ? `<div class="jteam"><small>ทีมที่ใส่อยู่</small><div class="jchars">${team.map(unitTile).join('')}</div></div>` : chars.length ? `<div class="jchars">${chars.map(c => `<div class="jch" title="${esc(c.name)}"><b>${c.level != null ? 'Lv.' + c.level : '—'}</b><small>${esc(c.name)}</small></div>`).join('')}</div>` : `<p class="jnone">ยังไม่มีข้อมูลทีมที่ใส่อยู่</p>`;
-  return `<div class="jhead">${top}${cs}</div>`;
+  return `<div class="jhead">${top}</div>`;
 }
 function jobList(p){
   if (jtab === 'items') { const a = p.received || []; return a.length ? a.map(i => `<div class="hi">${evOf(i.label) ? icon(evOf(i.label), 'lg') : ''}<span class="hm"><b>${esc(i.label)}</b></span><span class="hg">${fmtNum(i.value)}</span></div>`).join('') : '<div class="empty">ยังไม่มีไอเทมที่ได้รับ</div>'; }
