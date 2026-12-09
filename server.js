@@ -298,6 +298,7 @@ app.get('/api/wiki-images', needUser, async (req, res) => {
       const hit = pages.find(p => String(p.title || '').toLowerCase().includes(name.toLowerCase()));
       url = hit && hit.imageinfo && hit.imageinfo[0] && hit.imageinfo[0].url || null;
     } catch {}
+    if (!url) url = 'https://animeadventures.fandom.com/wiki/Special:FilePath/' + encodeURIComponent(name) + '.png';
     wikiImgCache[key] = { url, t: Date.now() }; if (url) out[name] = url;
   }
   res.json(out);
