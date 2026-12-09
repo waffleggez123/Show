@@ -451,7 +451,7 @@ input:focus{border-color:#22c7e8;box-shadow:0 0 0 4px #22c7e826,0 0 28px #22c7e8
     <div class="dd" id="dd">
       <button class="ddb" id="ddb" aria-haspopup="menu" aria-expanded="false">สถานะการฟาร์ม<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ddm" role="menu"><div class="in">
-        <button role="menuitem" data-tab="queue">รอคิว</button><button role="menuitem" data-tab="working">กำลังทำ</button><button role="menuitem" data-tab="cancel">ยกเลิก</button>
+        <button role="menuitem" data-tab="working">สถานะการฟาร์ม</button>
       </div></div>
     </div>
     <i class="ind"></i></nav>
@@ -496,7 +496,7 @@ input:focus{border-color:#22c7e8;box-shadow:0 0 0 4px #22c7e826,0 0 28px #22c7e8
   </section>
   <section id="working" class="pane" hidden>
     <h1>กำลังทำ</h1>
-    <p class="sub" id="workingSub">งานที่กำลังดำเนินการอยู่ตอนนี้</p>
+    <p class="sub" id="workingSub">แสดงเฉพาะเกมที่กำลังรันอยู่</p>
     <div id="workingList"></div>
   </section>
   <section id="cancel" class="pane" hidden>
@@ -508,9 +508,7 @@ input:focus{border-color:#22c7e8;box-shadow:0 0 0 4px #22c7e826,0 0 28px #22c7e8
 <nav class="dock">
   <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>หน้าแรก</button>
   <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>ค้นหา</button>
-  <button data-tab="queue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>รอคิว</button>
   <button data-tab="working"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>กำลังทำ</button>
-  <button data-tab="cancel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>ยกเลิก</button>
   <i class="pill"></i>
 </nav>
 <div class="ov" id="wov" role="dialog" aria-modal="true" aria-label="ประกาศใหม่"><div class="panel wpanel">
@@ -724,16 +722,16 @@ async function loadSearch(){
   } catch { $('#searchList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'; }
 }
 
-const JOBS = { queue: ['queue', 'queueList', 'queueSub', 'ยังไม่มีคิวที่รออยู่'], working: ['working', 'workingList', 'workingSub', 'ยังไม่มีงานที่กำลังทำ'], cancelled: ['cancel', 'cancelList', 'cancelSub', 'ยังไม่มีงานที่ถูกยกเลิก'] };
+const JOBS = { working: ['working', 'workingList', 'workingSub', 'ยังไม่มีเกมที่กำลังรัน'] };
 async function loadJobs(){
   try {
     const j = await api('/api/jobs');
     await Promise.all(Object.entries(JOBS).map(async ([k, [key, list, sub, msg]]) => {
-      $('#' + sub).textContent = (j[k].length ? 'ทั้งหมด ' + j[k].length + ' รายการ · ' : '') + ({ queue: 'เรียงตามลำดับคิว', working: 'งานที่กำลังดำเนินการอยู่ตอนนี้', cancelled: 'งานที่ถูกยกเลิก' })[k];
+      $('#' + sub).textContent = (j[k].length ? 'ทั้งหมด ' + j[k].length + ' รายการ · ' : '') + 'แสดงเฉพาะเกมที่กำลังรันอยู่';
       await render(key, $('#' + list), j[k], msg, k);
     }));
     tickJobs();
-  } catch { ['queueList', 'workingList', 'cancelList'].forEach(id => $('#' + id).innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'); }
+  } catch { $('#workingList').innerHTML = '<div class="empty">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชอีกครั้ง</div>'; }
 }
 function tickJobs(){
   document.querySelectorAll('.jt.w[data-end]').forEach(el => {
@@ -752,7 +750,7 @@ $('#chips').addEventListener('click', e => {
   document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b));
   loadSearch();
 });
-const FARM_TABS = ['queue', 'working', 'cancel'];
+const FARM_TABS = ['working'];
 function closeDd(){ $('#dd').classList.remove('open'); $('#ddb').setAttribute('aria-expanded', 'false'); }
 $('#ddb').onclick = () => { const d = $('#dd'); d.classList.remove('shut'); $('#ddb').setAttribute('aria-expanded', d.classList.toggle('open')); };
 $('#dd').addEventListener('click', e => { if (e.target.closest('.ddm button')) { $('#dd').classList.add('shut'); closeDd(); } });
