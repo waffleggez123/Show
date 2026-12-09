@@ -449,10 +449,7 @@ input:focus{border-color:#22c7e8;box-shadow:0 0 0 4px #22c7e826,0 0 28px #22c7e8
   <div class="logo"><img src="phantom-shop-logo.jpeg" alt="Phantom Shop"></div>
   <nav class="tabs"><button class="active" data-tab="home">หน้าแรก</button><button data-tab="search">ค้นหารายชื่อ</button>
     <div class="dd" id="dd">
-      <button class="ddb" id="ddb" aria-haspopup="menu" aria-expanded="false">สถานะการฟาร์ม<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="ddm" role="menu"><div class="in">
-        <button role="menuitem" data-tab="working">สถานะการฟาร์ม</button>
-      </div></div>
+      <button class="ddb" id="ddb" data-tab="working" aria-label="สถานะการฟาร์ม">สถานะการฟาร์ม</button>
     </div>
     <i class="ind"></i></nav>
   <button class="bell" id="bell" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button>
@@ -752,7 +749,7 @@ $('#chips').addEventListener('click', e => {
 });
 const FARM_TABS = ['working'];
 function closeDd(){ $('#dd').classList.remove('open'); $('#ddb').setAttribute('aria-expanded', 'false'); }
-$('#ddb').onclick = () => { const d = $('#dd'); d.classList.remove('shut'); $('#ddb').setAttribute('aria-expanded', d.classList.toggle('open')); };
+// สถานะการฟาร์มเป็นปุ่มเดียว ไม่มีเมนูย่อย
 $('#dd').addEventListener('click', e => { if (e.target.closest('.ddm button')) { $('#dd').classList.add('shut'); closeDd(); } });
 $('#dd').addEventListener('mouseleave', () => $('#dd').classList.remove('shut'));
 document.addEventListener('click', e => { if (!e.target.closest('#dd')) closeDd(); });
