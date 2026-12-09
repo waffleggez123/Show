@@ -283,6 +283,25 @@ app.get('/api/avatars', needUser, async (req, res) => {
 
 // รูปยูนิต: สคริปต์ส่งเลข asset id มา แล้วให้ Roblox แปลงเป็นลิงก์รูป (แคชไว้ ไม่ยิงซ้ำ)
 const unitImgCache = {};
+const wikiImgCache = {};
+app.get('/api/wiki-images', needUser, async (req, res) => {
+  const names = [...new Set(String(req.query.names || '').split('|').map(x => decodeURIComponent(x).trim()).filter(Boolean))].slice(0, 50);
+  const out = {};
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (wikiImgCache[key] && Date.now() - wikiImgCache[key].t < 86400e3) { if (wikiImgCache[key].url) out[name] = wikiImgCache[key].url; continue; }
+    let url = null;
+    try {
+      const api = 'https://animeadventures.fandom.com/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + encodeURIComponent(name) + '&gsrlimit=5&prop=imageinfo&iiprop=url&format=json';
+      const j = await (await fetch(api, { headers: { 'User-Agent': 'PhantomShop/1.0' } })).json();
+      const pages = Object.values(j.query && j.query.pages || {});
+      const hit = pages.find(p => String(p.title || '').toLowerCase().includes(name.toLowerCase()));
+      url = hit && hit.imageinfo && hit.imageinfo[0] && hit.imageinfo[0].url || null;
+    } catch {}
+    wikiImgCache[key] = { url, t: Date.now() }; if (url) out[name] = url;
+  }
+  res.json(out);
+});
 app.get('/api/unit-images', needUser, async (req, res) => {
   const ids = [...new Set(String(req.query.ids || '').split(',').filter(x => /^\d{5,20}$/.test(x)))].slice(0, 30);
   const need = ids.filter(id => !unitImgCache[id] || Date.now() - unitImgCache[id].t > (unitImgCache[id].url ? 6 * 3600e3 : 600e3));
