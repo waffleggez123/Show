@@ -19,3 +19,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #8f6bff66}
 .btn:disabled{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Phantom cinematic theme */
+:root{--ink:#050a12;--panel:#0b1422d9;--raise:#102235e8;--line:#2b6075;--text:#effcff;--sub:#91b7c4;--violet:#35d9f2;--pink:#8c63ff;--on:#6affd0;--off:#5b7c88}
+body{background:#050a12 url('images (2).jpg') center/cover fixed no-repeat;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(115deg,#020711ed 0%,#061923d9 45%,#100a26e8 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 0%,#35d9f20b 50%,transparent 100%);background-size:100% 220px;animation:phantomScan 8s linear infinite;mix-blend-mode:screen}
+@keyframes phantomScan{from{background-position:0 -220px}to{background-position:0 100vh}}
+.bg{opacity:.16;background-image:linear-gradient(#56dff522 1px,transparent 1px),linear-gradient(90deg,#56dff522 1px,transparent 1px);background-size:48px 48px}
+.blob{opacity:.16;filter:blur(100px)}
+header,.top,.box,.panel,.stat,.item,.card,.modal,.table-wrap{background:linear-gradient(145deg,#10263ad9,#07121fd9)!important;border-color:#63e8ff38!important;box-shadow:0 18px 60px #02060d66, inset 0 1px #b9f7ff12}
+.btn{background:linear-gradient(135deg,#19c9e5,#7158ef)!important;border-color:#70efff88!important;box-shadow:0 10px 30px #19c9e544}
+.btn:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 15px 38px #35d9f277}
+input,select{background:#06111dcc!important;border-color:#4ba6b855!important}
+input:focus,select:focus{border-color:var(--violet)!important;box-shadow:0 0 0 4px #35d9f21f,0 0 28px #35d9f244!important}
+.row,.item,.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.row:hover,.item:hover,.card:hover{transform:translateY(-4px);border-color:#6aeaff88!important;box-shadow:0 14px 34px #02060d99,0 0 22px #35d9f21c}
+@media (prefers-reduced-motion:reduce){body::after{animation:none!important}}
